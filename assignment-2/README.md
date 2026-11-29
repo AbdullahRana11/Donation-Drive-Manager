@@ -47,7 +47,7 @@ For a repeatable clean run, set `AMANAT_DB` to the path of a fresh test database
 python tests/api_test.py http://127.0.0.1:8125
 ```
 
-The test covers seed totals, missing and invalid values, full slots, missing CSRF, successful create/read/update/delete, isolation between two sessions and shared drive creation. The [PHP 8.5 workflow](https://github.com/AbdullahRana11/Donation-Drive-Manager/actions/workflows/assignment-2.yml?query=branch%3Aassignment-2) provisions a fresh database and runs the same script. Chrome checks on the local Windows runtime covered save, receipt, update after reload, revoke, failed load and retry, and mobile reflow.
+The test covers seed totals, missing and invalid values, full slots, missing CSRF, successful create/read/update/delete, isolation between two sessions and shared drive creation. All nine checks passed in [GitHub Actions on PHP 8.5](https://github.com/AbdullahRana11/Donation-Drive-Manager/actions/runs/46261078113). The local Chrome walkthrough ran on XAMPP PHP 8.2.12 because Windows application control blocked PHP 8.5 on that computer. It covered save, receipt, update after reload, revoke, failed load and retry, and mobile reflow.
 
 ## Screenshots
 
@@ -74,3 +74,5 @@ Captured in Chrome from the running PHP app with sample records.
 ## Attribution and AI disclosure
 
 OpenAI Codex generated and revised the Assignment 2 PHP, SQLite schema, Fetch integration, tests and documentation using the course requirements and Assignment 1 source. It also ran the browser checks and captured the screenshots. The project uses the CS344 lecture concepts for PHP, JSON requests, sessions and prepared SQL. The carried-over imagery, fonts and original SVGs are credited in the [Assignment 1 attribution](../docs/ATTRIBUTION.md). Bundled font licenses are under [public/assets/fonts/licenses](public/assets/fonts/licenses/). No exact percentage of AI contribution was measured.
+
+The verification workflow uses [GitHub Checkout](https://github.com/actions/checkout) and [Setup PHP](https://github.com/shivammathur/setup-php).
