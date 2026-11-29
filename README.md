@@ -27,9 +27,52 @@ php -S 127.0.0.1:8082 -t public
 
 Open [the local PHP demo](http://127.0.0.1:8082/). The seed creates eight drives and six sample bookings. For public hosting, follow the [Docker deployment instructions](assignment-2/README.md#public-demonstration). GitHub Pages hosts the Assignment 1 prototype.
 
+Nine API checks passed on [PHP 8.5 in GitHub Actions](https://github.com/AbdullahRana11/Donation-Drive-Manager/actions/runs/46262323646). The [Assignment 2 disclosure](assignment-2/README.md#attribution-and-ai-disclosure) records AI assistance and asset attribution.
+
+### Assignment 2 screenshots
+
+**Donation ledger**
+
 ![Assignment 2 donation ledger loaded from the PHP server](assignment-2/screenshots/02-server-ledger.png)
 
-See the [updated pledge](assignment-2/screenshots/08-updated-ledger.png), [saved receipt](assignment-2/screenshots/06-saved-receipt.png) and [server validation](assignment-2/screenshots/05-server-validation.png). Nine API checks passed on [PHP 8.5 in GitHub Actions](https://github.com/AbdullahRana11/Donation-Drive-Manager/actions/runs/46262323646). The [Assignment 2 disclosure](assignment-2/README.md#attribution-and-ai-disclosure) records AI assistance and asset attribution.
+**Pledge saved and updated**
+
+<img src="assignment-2/screenshots/06-saved-receipt.png" alt="Receipt showing a saved pledge and its collection window" width="420">
+
+<img src="assignment-2/screenshots/07-edit-pledge.png" alt="Edit form for changing a pledge quantity and time slot" width="420">
+
+![Updated quantity and slot in the pledge ledger](assignment-2/screenshots/08-updated-ledger.png)
+
+<details>
+<summary>More Assignment 2 screenshots</summary>
+
+**Home page and mobile layout**
+
+![Home page of the Assignment 2 PHP app](assignment-2/screenshots/01-home.png)
+
+<img src="assignment-2/screenshots/10-mobile.png" alt="Responsive pledge form in a 390-pixel viewport" width="300">
+
+**Loading, empty and connection error states**
+
+![Loading message while Fetch waits for the server](assignment-2/screenshots/12-loading.png)
+
+![Empty pledge ledger in a new session](assignment-2/screenshots/03-empty-session.png)
+
+![Failed request with a Retry control](assignment-2/screenshots/11-connection-error.png)
+
+**Booking conflict and input validation**
+
+<img src="assignment-2/screenshots/04-full-window.png" alt="Full collection window with a suggested alternative" width="420">
+
+<img src="assignment-2/screenshots/05-server-validation.png" alt="Server validation rejects an invalid email address" width="420">
+
+**Pledge revocation and new drive**
+
+![Revoked pledge and confirmation that the slot has been released](assignment-2/screenshots/09-revoked.png)
+
+![Coordinator desk confirms that a new drive was registered](assignment-2/screenshots/13-new-drive.png)
+
+</details>
 
 ## Assignment 1 local setup
 
@@ -94,7 +137,7 @@ Assignment 1/
 
 HTML entry points stay at the project root. This keeps page URLs stable and makes the home page easy to open. Styles, scripts, assets and supporting documents each have a dedicated location.
 
-## Screenshots
+## Assignment 1 screenshots
 
 These captures were supplied by the project owner from the running application in November 2026. Dates and quantities depend on the current browser records. The coordinator example creates a Books Drive; the pledge examples use the seeded DRV-201 quilt drive.
 
