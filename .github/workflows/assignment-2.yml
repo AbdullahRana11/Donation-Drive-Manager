@@ -1,0 +1,26 @@
+name: Assignment 2 PHP 8.5
+
+on:
+  push:
+    branches: [assignment-2]
+  workflow_dispatch:
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start the PHP 8.5 test server
+        run: |
+          docker run -d --name amanat-php -v "$PWD/assignment-2:/app:ro" -w /app \
+            -e AMANAT_DB=/tmp/amanat.sqlite -p 127.0.0.1:8125:8125 php:8.5-cli \
+            sh -ec 'php -v; php database/seed.php; php -S 0.0.0.0:8125 -t public'
+          curl --fail --silent --retry 15 --retry-connrefused --retry-delay 1 \
+            -o /dev/null http://127.0.0.1:8125/api.php
+      - name: Check the seeded database and pledge workflow
+        run: python3 assignment-2/tests/api_test.py
+      - name: Show server logs on failure
+        if: failure()
+        run: docker logs amanat-php
