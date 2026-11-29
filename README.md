@@ -1,5 +1,7 @@
 # AMANAT — Community Donation Drive Manager
 
+The PHP and SQLite extension is documented in the [Assignment 2 README](assignment-2/README.md). This page records the original client-side stage.
+
 A client-side CS344 Web Engineering project for Assignment 1, Topic 20. AMANAT demonstrates how donors can find community requirements, pledge items and reserve collection windows across Islamabad and Rawalpindi.
 
 **Student:** Muhammad Abdullah Rana  
