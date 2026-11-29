@@ -12,15 +12,22 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
-      - name: Start the PHP 8.5 test server
+      - name: Set up PHP 8.5 and PDO SQLite
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: pdo_sqlite
+          coverage: none
+          tools: none
+      - name: Run the pledge workflow on a clean database
+        working-directory: assignment-2
         run: |
-          docker run -d --name amanat-php -v "$PWD/assignment-2:/app:ro" -w /app \
-            -e AMANAT_DB=/tmp/amanat.sqlite -p 127.0.0.1:8125:8125 php:8.5-cli \
-            sh -ec 'php -v; php database/seed.php; php -S 0.0.0.0:8125 -t public'
-          curl --fail --silent --retry 15 --retry-connrefused --retry-delay 1 \
+          export AMANAT_DB="$RUNNER_TEMP/amanat.sqlite"
+          php -v
+          php database/seed.php
+          php -S 127.0.0.1:8125 -t public > "$RUNNER_TEMP/amanat-server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; cat "$RUNNER_TEMP/amanat-server.log"' EXIT
+          curl --fail --silent --retry 10 --retry-all-errors --retry-delay 1 \
             -o /dev/null http://127.0.0.1:8125/api.php
-      - name: Check the seeded database and pledge workflow
-        run: python3 assignment-2/tests/api_test.py
-      - name: Show server logs on failure
-        if: failure()
-        run: docker logs amanat-php
+          python3 tests/api_test.py
