@@ -340,7 +340,7 @@ function renderTeam() {
 
 function renderReceipt(container, receipt) {
   container.replaceChildren(); const pledge = receipt.pledge; const drive = receipt.drive; const hub = getHub(pledge.hub);
-  container.append(node('div', 'receipt-brand', 'AMANAT //'), node('span', 'eyebrow', 'TWIN CITIES DIRECTORATE / LOCAL DEMONSTRATION'), node('h2', '', 'Official dispatch receipt'));
+  container.append(node('div', 'receipt-brand', 'AMANAT'), node('span', 'eyebrow', 'TWIN CITIES DIRECTORATE / LOCAL DEMONSTRATION'), node('h2', '', 'Official dispatch receipt'));
   container.querySelector('h2').id = 'receipt-heading';
   container.appendChild(node('p', 'receipt-reference', pledge.id));
   const list = node('dl');

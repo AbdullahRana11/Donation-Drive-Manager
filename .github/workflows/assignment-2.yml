@@ -3,6 +3,8 @@ name: Assignment 2 PHP 8.5
 on:
   push:
     branches: [assignment-2]
+  pull_request:
+    branches: [assignment-2]
   workflow_dispatch:
 
 jobs:

@@ -67,6 +67,8 @@ Captured in Chrome from the running PHP app with sample records.
 
 **Edit and confirm**
 
+![Saved receipt from the PHP application](screenshots/06-saved-receipt.png)
+
 ![Edit a pledge quantity and collection time](screenshots/07-edit-pledge.png)
 
 ![Updated pledge in the session ledger](screenshots/08-updated-ledger.png)
@@ -74,6 +76,12 @@ Captured in Chrome from the running PHP app with sample records.
 **Responsive pledge form**
 
 <img src="screenshots/10-mobile.png" alt="Pledge form at a 390-pixel viewport" width="360">
+
+**Loading and coordinator workflow**
+
+![The donation ledger shows its loading state while waiting for Fetch](screenshots/12-loading.png)
+
+![The coordinator desk confirms that the new drive was saved](screenshots/13-new-drive.png)
 
 ## Attribution and AI disclosure
 
