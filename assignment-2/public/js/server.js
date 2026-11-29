@@ -21,6 +21,11 @@ function applyState(state) {
   drives = state.drives;
   pledges = state.pledges;
   bookingRows = state.bookings;
+  if (document.body.dataset.page === 'registry') {
+    byId('coordinator-access').hidden = state.coordinatorSignedIn;
+    byId('drive-form').hidden = !state.coordinatorSignedIn;
+    byId('create-drive').disabled = !state.coordinatorSignedIn;
+  }
 }
 
 function refreshRegistry(state) {
@@ -167,6 +172,7 @@ async function loadPage(page) {
     applyState(await request());
     if (page === 'registry') {
       initRegistry();
+      if (location.hash === '#coordinator-desk') byId('coordinator-desk').open = true;
       addOptions(byId('edit-slot'), timeWindows, 'Select a time window');
       byId('edit-form').addEventListener('submit', updatePledge);
       byId('edit-cancel').addEventListener('click', () => byId('edit-modal').close());

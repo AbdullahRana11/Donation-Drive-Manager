@@ -13,6 +13,22 @@ const HUBS = [
 
 date_default_timezone_set('Asia/Karachi');
 
+function startRegistrySession(): void
+{
+    ini_set('session.use_strict_mode', '1');
+    ini_set('session.use_only_cookies', '1');
+    session_name('amanat_assignment2');
+    session_set_cookie_params([
+        'httponly' => true,
+        'samesite' => 'Lax',
+        'secure' => getenv('AMANAT_HTTPS') === '1' || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+    ]);
+    if (!session_start()) {
+        throw new RuntimeException('Could not start the session.');
+    }
+    $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
+}
+
 function database(bool $create = false): PDO
 {
     $path = getenv('AMANAT_DB') ?: __DIR__ . '/data/amanat.sqlite';

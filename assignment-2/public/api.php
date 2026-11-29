@@ -107,10 +107,11 @@ function pledgeRows(PDO $db, string $owner): array
     ], $rows);
 }
 
-function snapshot(PDO $db, string $owner, string $csrf): array
+function snapshot(PDO $db, string $owner, string $csrf, bool $coordinator): array
 {
     return [
         'csrf' => $csrf,
+        'coordinatorSignedIn' => $coordinator,
         'drives' => driveRows($db),
         'pledges' => pledgeRows($db, $owner),
         'bookings' => $db->query('SELECT d.hub, p.drop_date AS date, p.slot, COUNT(*) AS count
@@ -212,25 +213,16 @@ if (!in_array($method, ['GET', 'POST', 'PATCH', 'DELETE'], true)) {
 }
 
 try {
-    ini_set('session.use_strict_mode', '1');
-    ini_set('session.use_only_cookies', '1');
-    session_name('amanat_assignment2');
-    session_set_cookie_params([
-        'httponly' => true,
-        'samesite' => 'Lax',
-        'secure' => getenv('AMANAT_HTTPS') === '1' || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
-    ]);
-    if (!session_start()) {
-        throw new RuntimeException('Could not start the session.');
-    }
+    startRegistrySession();
     $owner = $_SESSION['owner'] ??= bin2hex(random_bytes(32));
-    $csrf = $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
+    $csrf = $_SESSION['csrf'];
+    $coordinator = ($_SESSION['coordinator'] ?? false) === true;
     session_write_close();
 
     if ($method === 'GET') {
         $db = database();
         $db->beginTransaction();
-        $state = snapshot($db, $owner, $csrf);
+        $state = snapshot($db, $owner, $csrf, $coordinator);
         $db->commit();
         respond(200, $state);
     }
@@ -252,6 +244,9 @@ try {
     }
     if (!is_array($input) || array_is_list($input)) {
         respond(400, ['error' => 'Send a JSON object with the record fields.']);
+    }
+    if ($method === 'POST' && ($input['type'] ?? null) === 'drive' && !$coordinator) {
+        respond(403, ['error' => 'Sign in as the demo coordinator to register a drive.']);
     }
 
     $db = database();
@@ -275,7 +270,7 @@ try {
             query($db, 'DELETE FROM pledges WHERE id = ? AND owner = ?', [$id, $owner]);
         }
     }
-    $state = snapshot($db, $owner, $csrf);
+    $state = snapshot($db, $owner, $csrf, $coordinator);
     $db->exec('COMMIT');
     respond($method === 'POST' ? 201 : 200, ['reference' => $reference] + $state);
 } catch (Throwable $error) {

@@ -1,13 +1,16 @@
 """Check the AMANAT workflow against a freshly seeded test database."""
 import json
+import re
 import sys
 from datetime import datetime, timedelta, timezone
 from http.cookiejar import CookieJar
 from urllib.error import HTTPError
+from urllib.parse import urlencode
 from urllib.request import HTTPCookieProcessor, Request, build_opener
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8125'
 URL = BASE.rstrip('/') + '/api.php'
+LOGIN = BASE.rstrip('/') + '/login.php'
 
 
 def call(client, method='GET', data=None, csrf=None, expected=200):
@@ -33,8 +36,20 @@ def slots(state, hub, date, window):
                  if (row['hub'], row['date'], row['slot']) == (hub, date, window)), 0)
 
 
+def login_page(client, fields=None, expected=200):
+    body = urlencode(fields).encode() if fields is not None else None
+    try:
+        response = client.open(Request(LOGIN, data=body), timeout=12)
+    except HTTPError as error:
+        response = error
+    with response:
+        assert response.status == expected, response.status
+        return response.read().decode()
+
+
 def main():
-    donor = build_opener(HTTPCookieProcessor(CookieJar()))
+    cookies = CookieJar()
+    donor = build_opener(HTTPCookieProcessor(cookies))
     visitor = build_opener(HTTPCookieProcessor(CookieJar()))
     start = call(donor)
     csrf = start['csrf']
@@ -85,19 +100,40 @@ def main():
     assert call(donor)['pledges'][0]['slot'] == update['slot']
     print('PASS: Update persists and transfers the reservation', flush=True)
 
-    deleted = call(donor, 'DELETE', {'id': reference}, csrf)
-    assert not deleted['pledges'] and deleted['drives'][0]['pledgedUnits'] == 410
-    assert slots(deleted, drive['hub'], day, update['slot']) == 0
-    print('PASS: Delete releases units and booking capacity', flush=True)
-
-    new_drive = call(donor, 'POST', {
+    drive_payload = {
         'type': 'drive', 'title': 'Demo Book Drive', 'category': 'Education & Books',
         'hub': drive['hub'], 'targetUnits': 80, 'unitName': 'books', 'unitWeightKg': 0.5,
         'urgency': 'STANDARD', 'deadline': day, 'qualityRule': 'Clean books with all pages intact.',
-    }, csrf, 201)
+    }
+    call(donor, 'POST', drive_payload, csrf, 403)
+    form = {'action': 'sign-in', 'email': 'coordinator@example.com', 'password': 'AmanatDemo26!'}
+    login_page(donor, form, 403)
+    login_page(donor, {**form, 'csrf': csrf, 'password': 'incorrect'}, 422)
+    session_id = next(iter(cookies)).value
+    login_page(donor, {**form, 'csrf': csrf})
+    assert next(iter(cookies)).value != session_id
+    signed_in = call(donor)
+    assert signed_in['coordinatorSignedIn'] and signed_in['csrf'] != csrf
+    assert signed_in['pledges'][0]['id'] == reference
+    assert not call(visitor)['coordinatorSignedIn']
+    print('PASS: Login checks CSRF and credentials, rotates the session, and preserves guest pledges', flush=True)
+
+    new_drive = call(donor, 'POST', drive_payload, signed_in['csrf'], 201)
     assert new_drive['reference'] == 'DRV-209'
     assert len(call(visitor)['drives']) == 9
     print('PASS: Coordinator drive is available across sessions', flush=True)
+
+    assert re.search(r'name="csrf" value="' + signed_in['csrf'] + '"', login_page(donor))
+    login_page(donor, {'action': 'sign-out', 'csrf': signed_in['csrf']})
+    signed_out = call(donor)
+    assert not signed_out['coordinatorSignedIn']
+    call(donor, 'POST', drive_payload, signed_out['csrf'], 403)
+    print('PASS: Signing out revokes coordinator access', flush=True)
+
+    deleted = call(donor, 'DELETE', {'id': reference}, signed_out['csrf'])
+    assert not deleted['pledges'] and deleted['drives'][0]['pledgedUnits'] == 410
+    assert slots(deleted, drive['hub'], day, update['slot']) == 0
+    print('PASS: Delete releases units and booking capacity', flush=True)
 
 
 if __name__ == '__main__':
