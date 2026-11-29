@@ -80,7 +80,7 @@ You can also open `index.html` directly. A local HTTP address is recommended bec
 ## Project structure
 
 ```text
-Assignment 1/
+Donation-Drive-Manager/
 |-- index.html                  Home and project introduction
 |-- drives.html                 Donation desk and coordinator tools
 |-- hubs.html                   Collection map and receiving schedules
@@ -115,11 +115,33 @@ Assignment 1/
 |   `-- screenshots/            Eight current submission screenshots
 |-- scripts/
 |   `-- serve.cjs               Optional local static preview helper
+|-- assignment-2/              PHP and SQLite extension
+|   |-- README.md              Setup, walkthrough and deployment
+|   |-- bootstrap.php          PDO connection and shared settings
+|   |-- database/
+|   |   |-- schema.sql         Drive and pledge tables
+|   |   |-- fixtures.json      Sample drives and bookings
+|   |   `-- seed.php            Creates and seeds the SQLite database
+|   |-- public/                Web server document root
+|   |   |-- *.html              Home, donation, hubs and receipt pages
+|   |   |-- api.php             JSON API for drives and pledges
+|   |   |-- js/
+|   |   |   |-- app.js          Interface and rendering
+|   |   |   `-- server.js       Fetch requests and UI state
+|   |   |-- css/                Styles and responsive layouts
+|   |   `-- assets/             Images, fonts and licenses
+|   |-- tests/
+|   |   `-- api_test.py         API workflow and access checks
+|   |-- screenshots/           PHP application screenshots
+|   |-- Dockerfile              PHP 8.5 and Apache hosting image
+|   `-- start-hosted.sh         Starts Apache and seeds a new database
+|-- .github/workflows/
+|   `-- assignment-2.yml        PHP 8.5 checks in GitHub Actions
 |-- .gitignore                  Local report/reference/temp exclusions
 `-- README.md                   Setup and project guide
 ```
 
-HTML entry points stay at the project root. This keeps page URLs stable and makes the home page easy to open. Styles, scripts, assets and supporting documents each have a dedicated location.
+Assignment 1 starts at the root `index.html`. Assignment 2 starts at `assignment-2/public/index.html` through the PHP server. The seed script creates `assignment-2/data/amanat.sqlite` outside the public directory, and Git ignores that runtime file.
 
 ## Assignment 1 screenshots
 
