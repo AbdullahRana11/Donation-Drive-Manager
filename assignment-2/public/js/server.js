@@ -49,7 +49,7 @@ async function saveFromForm(form, method, payload, errorId, statusId, busy, onSu
     showErrors(errorId, [error.message]);
   } finally {
     form.removeAttribute('aria-busy');
-    button.disabled = false;
+    button.disabled = form.id === 'pledge-form' && !selectedDrive();
     if (method === 'PATCH') byId('edit-cancel').disabled = false;
   }
 }
@@ -70,8 +70,8 @@ function recordPledge(event) {
     const pledge = pledges.find(record => record.id === state.reference);
     const drive = drives.find(record => record.id === pledge.driveId);
     form.reset();
-    byId('pledge-drive').value = drive.id;
-    byId('pledge-date').value = pktDate(1);
+    if (!driveIsClosed(drive)) byId('pledge-drive').value = drive.id;
+    byId('pledge-date').value = defaultPledgeDate(selectedDrive());
     updateImpact();
     setStatus('pledge-status', state.reference + ' saved in SQLite.');
     renderReceipt(byId('receipt-content'), { pledge, drive });

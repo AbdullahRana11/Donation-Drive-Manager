@@ -30,7 +30,10 @@ function node(tag, className, text) {
 function number(value) { return Number(value).toLocaleString('en-PK', { maximumFractionDigits: 2 }); }
 function deficit(drive) { return Math.max(0, drive.targetUnits - drive.pledgedUnits); }
 function completion(drive) { return drive.pledgedUnits / drive.targetUnits * 100; }
-function urgency(drive) { return drive.pledgedUnits >= drive.targetUnits ? 'FULFILLED' : drive.baseUrgency || drive.urgency; }
+function urgency(drive) {
+  if (drive.pledgedUnits >= drive.targetUnits) return 'FULFILLED';
+  return driveIsClosed(drive) ? 'CLOSED' : drive.baseUrgency || drive.urgency;
+}
 function getHub(name) { return hubs.find(function (hub) { return hub.name === name; }); }
 function bookings(hub, date, slot) {
   return bookingRows.find(row => row.hub === hub && row.date === date && row.slot === slot)?.count ?? 0;
@@ -39,6 +42,10 @@ function validDay(value) { return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.i
 function slotInFuture(date, slot) {
   if (!validDay(date) || !timeWindows.includes(slot) || date < pktDate()) return false;
   return date > pktDate() || slot.slice(0, 5) > new Date(Date.now() + 5 * 3600000).toISOString().slice(11, 16);
+}
+
+function driveIsClosed(drive) {
+  return !slotInFuture(drive.deadline, timeWindows.at(-1));
 }
 
 function addOptions(select, items, placeholder) {
@@ -52,9 +59,12 @@ function addOptions(select, items, placeholder) {
 }
 
 function fillDriveOptions() {
-  const previous = byId('pledge-drive').value;
-  addOptions(byId('pledge-drive'), drives.map(function (drive) { return { value: drive.id, label: drive.id + ' / ' + drive.title }; }));
-  if (drives.find(function (drive) { return drive.id === previous; })) byId('pledge-drive').value = previous;
+  const select = byId('pledge-drive');
+  const previous = select.value;
+  const available = drives.filter(drive => !driveIsClosed(drive));
+  const options = available.map(drive => ({ value: drive.id, label: drive.id + ' / ' + drive.title }));
+  addOptions(select, options, options.length ? undefined : 'No drives accepting pledges');
+  if (available.some(drive => drive.id === previous)) select.value = previous;
 }
 
 function filteredDrives() {
@@ -65,7 +75,7 @@ function filteredDrives() {
   const result = drives.filter(function (drive) {
     return (!category || drive.category === category) && (!hub || drive.hub === hub) && (!status || urgency(drive) === status) && (!byId('hide-fulfilled').checked || urgency(drive) !== 'FULFILLED') && (!search || [drive.title, drive.id, drive.hub, drive.qualityRule].join(' ').toLowerCase().includes(search));
   });
-  const priorities = { CRITICAL: 0, HIGH: 1, STANDARD: 2, FULFILLED: 3 };
+  const priorities = { CRITICAL: 0, HIGH: 1, STANDARD: 2, FULFILLED: 3, CLOSED: 4 };
   result.sort(function (a, b) {
     const sort = byId('sort-drives').value;
     if (sort === 'completion') return completion(a) - completion(b);
@@ -113,10 +123,16 @@ function renderDrives() {
     }
     const status = node('div', 'allocation-status');
     status.append(node('span', '', percent.toFixed(1) + '%'), node('span', '', number(deficit(drive)) + ' remaining'));
-    const select = node('button', 'select-drive', 'Select for Pledge →');
-    select.type = 'button'; select.setAttribute('aria-label', 'Select ' + drive.id + ' for pledge');
-    select.addEventListener('click', function () { selectDrive(drive.id); });
-    allocation.append(total, gauge, status, select);
+    allocation.append(total, gauge, status);
+    if (driveIsClosed(drive)) {
+      allocation.appendChild(node('p', 'section-note', 'Pledges closed'));
+    } else {
+      const select = node('button', 'select-drive', 'Select for Pledge →');
+      select.type = 'button';
+      select.setAttribute('aria-label', 'Select ' + drive.id + ' for pledge');
+      select.addEventListener('click', function () { selectDrive(drive.id); });
+      allocation.appendChild(select);
+    }
     row.append(node('span', 'drive-index', String(index + 1).padStart(2, '0')), detail, allocation);
     list.appendChild(row);
   });
@@ -150,7 +166,7 @@ function selectDrive(id) {
 }
 
 function updateKpis() {
-  const active = drives.filter(function (drive) { return urgency(drive) !== 'FULFILLED'; }).length;
+  const active = drives.filter(drive => deficit(drive) > 0 && !driveIsClosed(drive)).length;
   const critical = drives.filter(function (drive) { return urgency(drive) === 'CRITICAL'; }).length;
   const pledged = drives.reduce(function (sum, drive) { return sum + drive.pledgedUnits; }, 0);
   const target = drives.reduce(function (sum, drive) { return sum + drive.targetUnits; }, 0);
@@ -167,13 +183,28 @@ function updateKpis() {
   byId('mobile-critical').textContent = critical;
 }
 
-function selectedDrive() { return drives.find(function (drive) { return drive.id === byId('pledge-drive').value; }); }
+function selectedDrive() {
+  return drives.find(drive => drive.id === byId('pledge-drive').value && !driveIsClosed(drive));
+}
+
+function defaultPledgeDate(drive) {
+  const tomorrow = pktDate(1);
+  return drive && drive.deadline < tomorrow ? drive.deadline : tomorrow;
+}
 
 function updateImpact() {
   const drive = selectedDrive();
   byId('submit-pledge').disabled = !drive || byId('pledge-form').getAttribute('aria-busy') === 'true';
   updateKpis();
-  if (!drive) return;
+  if (!drive) {
+    byId('assigned-hub').textContent = '';
+    byId('quality-rule').textContent = '';
+    byId('quantity-unit').textContent = '';
+    byId('impact-box').replaceChildren();
+    byId('slot-status').textContent = 'No drive is selected for this pledge.';
+    byId('use-next-slot').hidden = true;
+    return;
+  }
   const quantityInput = byId('pledge-quantity');
   const quantity = Number(quantityInput.value);
   const usableQuantity = Number.isFinite(quantity) && quantity > 0 ? quantity : 0;
@@ -184,7 +215,12 @@ function updateImpact() {
   byId('quality-rule').textContent = drive.qualityRule;
   byId('quantity-unit').textContent = '(' + drive.unitName + ')';
   quantityInput.max = byId('override-deficit').checked ? '1000000' : String(deficit(drive));
-  byId('pledge-date').min = pktDate(); byId('pledge-date').max = drive.deadline;
+  const dateInput = byId('pledge-date');
+  if (dateInput.max !== drive.deadline && dateInput.value > drive.deadline) {
+    dateInput.value = defaultPledgeDate(drive);
+  }
+  dateInput.min = pktDate();
+  dateInput.max = drive.deadline;
   byId('donor-organization').required = ['Organization', 'University / Student group'].includes(byId('donor-category').value);
   const impact = byId('impact-box'); impact.replaceChildren();
   const stats = node('div', 'impact-stats');
