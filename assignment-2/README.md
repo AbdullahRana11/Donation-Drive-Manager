@@ -4,6 +4,8 @@ CS344 Web Engineering · Muhammad Abdullah Rana · Topic 20: Community Donation 
 
 AMANAT carries forward the donation drives, pledges, collection hubs and visual design from Assignment 1. PHP now saves records to SQLite using PDO. The browser loads the ledger and submits changes with Fetch and JSON. The server allows **two bookings per hub, date and window**. A pledge of at least **50 kg** is eligible for simulated pickup.
 
+Open the [live Assignment 2 app on Render](https://donation-drive-manager.onrender.com/) and select **Donate**. Use fictional donor details for the walkthrough.
+
 ## Run locally
 
 Install [PHP 8.5](https://www.php.net/downloads.php) with the PDO SQLite driver enabled. On Windows, set `extension=pdo_sqlite` in the active `php.ini` and point `extension_dir` to your PHP installation's `ext` folder if the driver does not load. Check with `php -v` and `php -r "print_r(PDO::getAvailableDrivers());"`. The list should include `sqlite`.

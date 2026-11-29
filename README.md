@@ -11,13 +11,13 @@ This educational simulation manages commitments and bookings, not payments, actu
 | Stage | Implementation | Where to open it |
 | --- | --- | --- |
 | Assignment 1 | Client-side prototype using HTML, CSS and JavaScript | [GitHub Pages demo](https://abdullahrana11.github.io/Donation-Drive-Manager/) |
-| Assignment 2 | PHP 8.5 with PDO, SQLite and a Fetch/JSON interface | [Source and setup guide](assignment-2/README.md) |
+| Assignment 2 | PHP 8.5 with PDO, SQLite and a Fetch/JSON interface | [Live demo on Render](https://donation-drive-manager.onrender.com/) · [Source and setup guide](assignment-2/README.md) |
 
 ## Assignment 2 PHP and SQLite
 
 The PHP version keeps the same drives, hubs and visual design. Donors can create, view, edit and revoke pledges. The server checks booking capacity, validates inputs and uses prepared statements, session ownership and CSRF protection. The interface shows loading, empty, success and error states without page reloads.
 
-With PHP 8.5 and `pdo_sqlite` enabled, run these commands from the repository root:
+To run the app locally, enable `pdo_sqlite` in PHP 8.5 and run these commands from the repository root:
 
 ```sh
 cd assignment-2
