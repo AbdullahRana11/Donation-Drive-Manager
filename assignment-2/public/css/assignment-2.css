@@ -1,0 +1,21 @@
+
+.pledge-actions button {
+  display: block;
+  margin-bottom: .5rem;
+}
+
+#edit-modal form label {
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+  margin-top: 1rem;
+}
+
+#edit-modal form .check-label {
+  flex-direction: row;
+  align-items: center;
+}
+
+#edit-modal .receipt-actions {
+  padding-inline: 0;
+}
