@@ -31,13 +31,7 @@ Nine API checks passed on [PHP 8.5 in GitHub Actions](https://github.com/Abdulla
 
 ### Assignment 2 screenshots
 
-**Donation ledger**
-
-![Assignment 2 donation ledger loaded from the PHP server](assignment-2/screenshots/02-server-ledger.png)
-
-**Pledge saved and updated**
-
-<img src="assignment-2/screenshots/06-saved-receipt.png" alt="Receipt showing a saved pledge and its collection window" width="420">
+**Editing a saved pledge**
 
 <img src="assignment-2/screenshots/07-edit-pledge.png" alt="Edit form for changing a pledge quantity and time slot" width="420">
 
@@ -45,12 +39,6 @@ Nine API checks passed on [PHP 8.5 in GitHub Actions](https://github.com/Abdulla
 
 <details>
 <summary>More Assignment 2 screenshots</summary>
-
-**Home page and mobile layout**
-
-![Home page of the Assignment 2 PHP app](assignment-2/screenshots/01-home.png)
-
-<img src="assignment-2/screenshots/10-mobile.png" alt="Responsive pledge form in a 390-pixel viewport" width="300">
 
 **Loading, empty and connection error states**
 
@@ -60,17 +48,13 @@ Nine API checks passed on [PHP 8.5 in GitHub Actions](https://github.com/Abdulla
 
 ![Failed request with a Retry control](assignment-2/screenshots/11-connection-error.png)
 
-**Booking conflict and input validation**
-
-<img src="assignment-2/screenshots/04-full-window.png" alt="Full collection window with a suggested alternative" width="420">
+**Server-side input validation**
 
 <img src="assignment-2/screenshots/05-server-validation.png" alt="Server validation rejects an invalid email address" width="420">
 
-**Pledge revocation and new drive**
+**Pledge revocation**
 
 ![Revoked pledge and confirmation that the slot has been released](assignment-2/screenshots/09-revoked.png)
-
-![Coordinator desk confirms that a new drive was registered](assignment-2/screenshots/13-new-drive.png)
 
 </details>
 
