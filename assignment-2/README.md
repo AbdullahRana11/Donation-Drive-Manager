@@ -17,6 +17,10 @@ php -S 127.0.0.1:8082 -t public
 
 Open [http://127.0.0.1:8082](http://127.0.0.1:8082), then choose Donate. The seed prints the demonstration date in PKT and writes to `data/amanat.sqlite`. Its eight drives and six bookings retain the original quantities and use dates relative to the day of setup. Re-running the seed preserves existing records. The classroom demo uses the PHP server above. [Assignment 1 on GitHub Pages](https://abdullahrana11.github.io/Donation-Drive-Manager/) remains the previous stage.
 
+## Public demonstration
+
+The Dockerfile runs Apache with PHP 8.5 and serves only `public/`. To deploy on Render, create a Docker Web Service from this repository, select branch `assignment-2`, and set Root Directory to `assignment-2`. Set the environment variable `AMANAT_HTTPS=1` and the health check path to `/api.php`. For records and sessions to survive restarts, attach a persistent disk mounted at `/var/data`. Render's free tier can demonstrate the full flow, but SQLite records and sessions reset whenever the instance stops or redeploys.
+
 ## Classroom walkthrough
 
 1. On the day you seed the database, select DRV-201, enter 4 quilts and choose tomorrow at 11:00–13:00 PKT. The seeded H-12 window is full. Accept the suggested 14:00–16:00 window.
