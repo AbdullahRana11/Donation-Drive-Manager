@@ -1,8 +1,6 @@
 # AMANAT: Community Donation Drive Manager
 
-The PHP and SQLite extension is documented in the [Assignment 2 README](assignment-2/README.md). This page records the original client-side stage.
-
-A client-side CS344 Web Engineering project for Assignment 1, Topic 20. AMANAT demonstrates how donors can find community requirements, pledge items and reserve collection windows across Islamabad and Rawalpindi.
+AMANAT is a CS344 Web Engineering project that helps donors find community requirements, pledge items and reserve collection windows across Islamabad and Rawalpindi.
 
 **Student:** Muhammad Abdullah Rana  
 **Assigned idea:** Topic 20, Community Donation Drive Manager.  
@@ -10,7 +8,30 @@ A client-side CS344 Web Engineering project for Assignment 1, Topic 20. AMANAT d
 
 This educational simulation manages commitments and bookings, not payments, actual deliveries or verified charity operations.
 
-## Start the application
+| Stage | Implementation | Where to open it |
+| --- | --- | --- |
+| Assignment 1 | Client-side prototype using HTML, CSS and JavaScript | [GitHub Pages demo](https://abdullahrana11.github.io/Donation-Drive-Manager/) |
+| Assignment 2 | PHP 8.5 with PDO, SQLite and a Fetch/JSON interface | [Source and setup guide](assignment-2/README.md) |
+
+## Assignment 2 PHP and SQLite
+
+The PHP version keeps the same drives, hubs and visual design. Donors can create, view, edit and revoke pledges. The server checks booking capacity, validates inputs and uses prepared statements, session ownership and CSRF protection. The interface shows loading, empty, success and error states without page reloads.
+
+With PHP 8.5 and `pdo_sqlite` enabled, run these commands from the repository root:
+
+```sh
+cd assignment-2
+php database/seed.php
+php -S 127.0.0.1:8082 -t public
+```
+
+Open [the local PHP demo](http://127.0.0.1:8082/). The seed creates eight drives and six sample bookings. For public hosting, follow the [Docker deployment instructions](assignment-2/README.md#public-demonstration). GitHub Pages hosts the Assignment 1 prototype.
+
+![Assignment 2 donation ledger loaded from the PHP server](assignment-2/screenshots/02-server-ledger.png)
+
+See the [updated pledge](assignment-2/screenshots/08-updated-ledger.png), [saved receipt](assignment-2/screenshots/06-saved-receipt.png) and [server validation](assignment-2/screenshots/05-server-validation.png). Nine API checks passed on [PHP 8.5 in GitHub Actions](https://github.com/AbdullahRana11/Donation-Drive-Manager/actions/runs/46262323646). The [Assignment 2 disclosure](assignment-2/README.md#attribution-and-ai-disclosure) records AI assistance and asset attribution.
+
+## Assignment 1 local setup
 
 Prerequisites: Node.js and a modern browser such as Chrome or Edge. Download/extract the repository, or clone it with:
 
