@@ -8,7 +8,7 @@ Open the [live Assignment 2 app on Render](https://donation-drive-manager.onrend
 
 ## Coordinator sign-in
 
-Open [Coordinator sign-in](https://donation-drive-manager.onrender.com/login.php), or choose it in the navigation of a local PHP preview. Use the public demo email `coordinator@example.com` and password `AmanatDemo26!`. After signing in, the coordinator desk opens and allows you to register a shared drive. Use **Manage coordinator session** to sign out. Donors can make, update and revoke their own pledges as guests. The demo role permits drive creation and keeps each browser's pledges scoped to its own session.
+Open [Coordinator sign-in](https://donation-drive-manager.onrender.com/login.php), or choose it in the navigation of a local PHP preview. Use the public demo email `coordinator@example.com` and password `demo`. After signing in, the coordinator desk opens and allows you to register a shared drive. Use **Manage coordinator session** to sign out. Donors can make, update and revoke their own pledges as guests. The demo role permits drive creation and keeps each browser's pledges scoped to its own session.
 
 ## Run locally
 

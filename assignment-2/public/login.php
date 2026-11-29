@@ -4,8 +4,8 @@ require dirname(__DIR__) . '/bootstrap.php';
 
 const DEMO_EMAIL = 'coordinator@example.com';
 // These credentials are public and grant access only to the classroom drive form.
-const DEMO_PASSWORD = 'AmanatDemo26!';
-const DEMO_PASSWORD_HASH = '$2y$10$gvmg5K.eqe4PMA8yYNdrHOIW.1Sa80xHE3HuCZGBe/Q.yFalXWyHS';
+const DEMO_PASSWORD = 'demo';
+const DEMO_PASSWORD_HASH = '$2y$10$wlWItiDU9N1yNnhHfiehC.QSJJLbis0w138vCfe9mCRpcXEW28LFm';
 
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
@@ -97,7 +97,7 @@ session_write_close();
           <label for="email">Email</label>
           <input id="email" name="email" type="email" autocomplete="username" placeholder="coordinator@example.com" maxlength="160" required>
           <label for="password">Password</label>
-          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter demo password" maxlength="72" required>
+          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="<?= DEMO_PASSWORD ?>" maxlength="72" required>
           <button class="button primary login-submit" type="submit" name="action" value="sign-in">Sign in <span aria-hidden="true">→</span></button>
         </form>
         <aside class="login-demo" aria-labelledby="demo-credentials">

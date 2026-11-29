@@ -106,7 +106,7 @@ def main():
         'urgency': 'STANDARD', 'deadline': day, 'qualityRule': 'Clean books with all pages intact.',
     }
     call(donor, 'POST', drive_payload, csrf, 403)
-    form = {'action': 'sign-in', 'email': 'coordinator@example.com', 'password': 'AmanatDemo26!'}
+    form = {'action': 'sign-in', 'email': 'coordinator@example.com', 'password': 'demo'}
     login_page(donor, form, 403)
     login_page(donor, {**form, 'csrf': csrf, 'password': 'incorrect'}, 422)
     session_id = next(iter(cookies)).value

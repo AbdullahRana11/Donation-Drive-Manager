@@ -17,7 +17,7 @@ This educational simulation manages commitments and bookings, not payments, actu
 
 The PHP version keeps the same drives, hubs and visual design. Donors can create, view, edit and revoke pledges. The server checks booking capacity, validates inputs and uses prepared statements, session ownership and CSRF protection. The interface shows loading, empty, success and error states without page reloads.
 
-Open [Coordinator sign-in](https://donation-drive-manager.onrender.com/login.php) to register a demo drive. Use the public demo email `coordinator@example.com` and password `AmanatDemo26!`. Donors can still pledge as guests.
+Open [Coordinator sign-in](https://donation-drive-manager.onrender.com/login.php) to register a demo drive. Use the public demo email `coordinator@example.com` and password `demo`. Donors can still pledge as guests.
 
 To run the app locally, enable `pdo_sqlite` in PHP 8.5 and run these commands from the repository root:
 
