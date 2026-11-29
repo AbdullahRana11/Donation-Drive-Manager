@@ -21,8 +21,7 @@
   text-decoration: none;
 }
 
-.login-back,
-.login-guest a {
+.login-back {
   color: var(--brand-green);
   font-weight: 600;
 }
@@ -59,8 +58,7 @@
   letter-spacing: -.045em;
 }
 
-.login-intro,
-.login-guest {
+.login-intro {
   color: var(--graphite);
 }
 
@@ -131,11 +129,6 @@
 
 .login-demo code {
   font-family: var(--font-mono);
-}
-
-.login-guest {
-  margin-top: 16px;
-  font-size: .875rem;
 }
 
 .login-photo {

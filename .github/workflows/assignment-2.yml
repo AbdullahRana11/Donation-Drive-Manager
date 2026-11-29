@@ -27,9 +27,9 @@ jobs:
           export AMANAT_DB="$RUNNER_TEMP/amanat.sqlite"
           php -v
           php database/seed.php
-          php -S 127.0.0.1:8125 -t public > "$RUNNER_TEMP/amanat-server.log" 2>&1 &
+          php -S 127.0.0.1:8125 -t public public/index.php > "$RUNNER_TEMP/amanat-server.log" 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true; cat "$RUNNER_TEMP/amanat-server.log"' EXIT
           curl --fail --silent --retry 10 --retry-all-errors --retry-delay 1 \
-            -o /dev/null http://127.0.0.1:8125/api.php
+            -o /dev/null http://127.0.0.1:8125/login.php
           python3 tests/api_test.py

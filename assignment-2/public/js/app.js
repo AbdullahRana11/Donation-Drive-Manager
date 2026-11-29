@@ -405,6 +405,7 @@ function exportCsv() {
 function updateAll() { renderDrives(); renderPledges(); renderHubs(); updateImpact(); }
 
 function initRegistry() {
+  byId('create-drive').disabled = false;
   addOptions(byId('filter-category'), categories, 'All categories');
   addOptions(byId('filter-hub'), hubs.map(function (hub) { return hub.name; }), 'All four hubs');
   addOptions(byId('new-category'), categories, 'Select category');

@@ -10,7 +10,7 @@ from urllib.request import HTTPCookieProcessor, Request, build_opener
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8125'
 URL = BASE.rstrip('/') + '/api.php'
-LOGIN = BASE.rstrip('/') + '/login.php'
+DEMO_LOGIN = {'action': 'sign-in', 'email': 'coordinator@example.com', 'password': 'demo'}
 
 
 def call(client, method='GET', data=None, csrf=None, expected=200):
@@ -36,10 +36,10 @@ def slots(state, hub, date, window):
                  if (row['hub'], row['date'], row['slot']) == (hub, date, window)), 0)
 
 
-def login_page(client, fields=None, expected=200):
+def page(client, path, fields=None, expected=200):
     body = urlencode(fields).encode() if fields is not None else None
     try:
-        response = client.open(Request(LOGIN, data=body), timeout=12)
+        response = client.open(Request(BASE.rstrip('/') + path, data=body), timeout=12)
     except HTTPError as error:
         response = error
     with response:
@@ -47,12 +47,41 @@ def login_page(client, fields=None, expected=200):
         return response.read().decode()
 
 
+def login_token(html):
+    return re.search(r'name="csrf" value="([a-f0-9]+)"', html).group(1)
+
+
+def sign_in(client, token):
+    home = page(client, '/login.php', {**DEMO_LOGIN, 'csrf': token})
+    assert 'data-page="home"' in home
+
+
 def main():
     cookies = CookieJar()
     donor = build_opener(HTTPCookieProcessor(cookies))
     visitor = build_opener(HTTPCookieProcessor(CookieJar()))
+    welcome = page(donor, '/')
+    assert 'Sign in to AMANAT' in welcome and 'data-page="home"' not in welcome
+    assert 'placeholder="demo"' in welcome
+    for path in ('/index.html', '/drives.html', '/hubs.html', '/reports.html', '/about.html', '/legal.html', '/thank-you.html'):
+        assert 'Sign in to AMANAT' in page(donor, path)
+    call(donor, expected=401)
+    call(donor, 'POST', {'type': 'drive'}, expected=401)
+    print('PASS: The homepage, direct page links and API require sign-in', flush=True)
+
+    token = login_token(welcome)
+    page(donor, '/login.php', DEMO_LOGIN, expected=403)
+    page(donor, '/login.php', {**DEMO_LOGIN, 'csrf': token, 'password': 'incorrect'}, expected=422)
+    session_id = next(iter(cookies)).value
+    sign_in(donor, token)
+    assert next(iter(cookies)).value != session_id
+    sign_in(visitor, login_token(page(visitor, '/login.php')))
     start = call(donor)
     csrf = start['csrf']
+    assert csrf != token
+    assert 'data-page="registry"' in page(donor, '/drives.html')
+    assert 'data-page="hubs"' in page(donor, '/hubs.html')
+    print('PASS: Login checks CSRF and credentials, rotates the session, and opens the homepage', flush=True)
     assert len(start['drives']) == 8 and not start['pledges']
     assert sum(d['pledgedUnits'] for d in start['drives']) == 2282
     print('PASS: Seeded totals and empty session', flush=True)
@@ -105,32 +134,22 @@ def main():
         'hub': drive['hub'], 'targetUnits': 80, 'unitName': 'books', 'unitWeightKg': 0.5,
         'urgency': 'STANDARD', 'deadline': day, 'qualityRule': 'Clean books with all pages intact.',
     }
-    call(donor, 'POST', drive_payload, csrf, 403)
-    form = {'action': 'sign-in', 'email': 'coordinator@example.com', 'password': 'demo'}
-    login_page(donor, form, 403)
-    login_page(donor, {**form, 'csrf': csrf, 'password': 'incorrect'}, 422)
-    session_id = next(iter(cookies)).value
-    login_page(donor, {**form, 'csrf': csrf})
-    assert next(iter(cookies)).value != session_id
-    signed_in = call(donor)
-    assert signed_in['coordinatorSignedIn'] and signed_in['csrf'] != csrf
-    assert signed_in['pledges'][0]['id'] == reference
-    assert not call(visitor)['coordinatorSignedIn']
-    print('PASS: Login checks CSRF and credentials, rotates the session, and preserves guest pledges', flush=True)
-
-    new_drive = call(donor, 'POST', drive_payload, signed_in['csrf'], 201)
+    new_drive = call(donor, 'POST', drive_payload, csrf, 201)
     assert new_drive['reference'] == 'DRV-209'
     assert len(call(visitor)['drives']) == 9
     print('PASS: Coordinator drive is available across sessions', flush=True)
 
-    assert re.search(r'name="csrf" value="' + signed_in['csrf'] + '"', login_page(donor))
-    login_page(donor, {'action': 'sign-out', 'csrf': signed_in['csrf']})
-    signed_out = call(donor)
-    assert not signed_out['coordinatorSignedIn']
-    call(donor, 'POST', drive_payload, signed_out['csrf'], 403)
-    print('PASS: Signing out revokes coordinator access', flush=True)
+    welcome = page(donor, '/login.php', {'action': 'sign-out', 'csrf': csrf})
+    assert 'Sign in to AMANAT' in welcome and 'Sign in to AMANAT' in page(donor, '/drives.html')
+    call(donor, expected=401)
+    call(donor, 'POST', drive_payload, csrf, 401)
+    sign_in(donor, login_token(welcome))
+    restored = call(donor)
+    assert restored['pledges'][0]['id'] == reference
+    assert not call(visitor)['pledges']
+    print('PASS: Signing out locks the site and signing back in restores only this browser’s pledges', flush=True)
 
-    deleted = call(donor, 'DELETE', {'id': reference}, signed_out['csrf'])
+    deleted = call(donor, 'DELETE', {'id': reference}, restored['csrf'])
     assert not deleted['pledges'] and deleted['drives'][0]['pledgedUnits'] == 410
     assert slots(deleted, drive['hub'], day, update['slot']) == 0
     print('PASS: Delete releases units and booking capacity', flush=True)

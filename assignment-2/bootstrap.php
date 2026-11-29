@@ -29,6 +29,11 @@ function startRegistrySession(): void
     $_SESSION['csrf'] ??= bin2hex(random_bytes(32));
 }
 
+function registrySignedIn(): bool
+{
+    return ($_SESSION['signed_in'] ?? false) === true;
+}
+
 function database(bool $create = false): PDO
 {
     $path = getenv('AMANAT_DB') ?: __DIR__ . '/data/amanat.sqlite';

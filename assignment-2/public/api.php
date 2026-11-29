@@ -107,11 +107,10 @@ function pledgeRows(PDO $db, string $owner): array
     ], $rows);
 }
 
-function snapshot(PDO $db, string $owner, string $csrf, bool $coordinator): array
+function snapshot(PDO $db, string $owner, string $csrf): array
 {
     return [
         'csrf' => $csrf,
-        'coordinatorSignedIn' => $coordinator,
         'drives' => driveRows($db),
         'pledges' => pledgeRows($db, $owner),
         'bookings' => $db->query('SELECT d.hub, p.drop_date AS date, p.slot, COUNT(*) AS count
@@ -214,15 +213,23 @@ if (!in_array($method, ['GET', 'POST', 'PATCH', 'DELETE'], true)) {
 
 try {
     startRegistrySession();
+    if (!registrySignedIn()) {
+        session_write_close();
+        if ($method === 'GET' && !str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json')) {
+            // Keep existing browser links and Render's HTTP health probe working.
+            header('Location: /login.php', true, 303);
+            exit;
+        }
+        respond(401, ['error' => 'Sign in to access the donation registry.']);
+    }
     $owner = $_SESSION['owner'] ??= bin2hex(random_bytes(32));
     $csrf = $_SESSION['csrf'];
-    $coordinator = ($_SESSION['coordinator'] ?? false) === true;
     session_write_close();
 
     if ($method === 'GET') {
         $db = database();
         $db->beginTransaction();
-        $state = snapshot($db, $owner, $csrf, $coordinator);
+        $state = snapshot($db, $owner, $csrf);
         $db->commit();
         respond(200, $state);
     }
@@ -244,9 +251,6 @@ try {
     }
     if (!is_array($input) || array_is_list($input)) {
         respond(400, ['error' => 'Send a JSON object with the record fields.']);
-    }
-    if ($method === 'POST' && ($input['type'] ?? null) === 'drive' && !$coordinator) {
-        respond(403, ['error' => 'Sign in as the demo coordinator to register a drive.']);
     }
 
     $db = database();
@@ -270,7 +274,7 @@ try {
             query($db, 'DELETE FROM pledges WHERE id = ? AND owner = ?', [$id, $owner]);
         }
     }
-    $state = snapshot($db, $owner, $csrf, $coordinator);
+    $state = snapshot($db, $owner, $csrf);
     $db->exec('COMMIT');
     respond($method === 'POST' ? 201 : 200, ['reference' => $reference] + $state);
 } catch (Throwable $error) {

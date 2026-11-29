@@ -3,7 +3,7 @@ declare(strict_types=1);
 require dirname(__DIR__) . '/bootstrap.php';
 
 const DEMO_EMAIL = 'coordinator@example.com';
-// These credentials are public and grant access only to the classroom drive form.
+// These credentials are public and intended for the classroom demonstration.
 const DEMO_PASSWORD = 'demo';
 const DEMO_PASSWORD_HASH = '$2y$10$wlWItiDU9N1yNnhHfiehC.QSJJLbis0w138vCfe9mCRpcXEW28LFm';
 
@@ -30,9 +30,9 @@ if ($method === 'POST') {
         if (!session_regenerate_id(true)) {
             throw new RuntimeException('Could not renew the session.');
         }
-        unset($_SESSION['coordinator']);
+        unset($_SESSION['signed_in']);
         $_SESSION['csrf'] = bin2hex(random_bytes(32));
-        header('Location: login.php', true, 303);
+        header('Location: /login.php', true, 303);
         exit;
     } elseif ($action === 'sign-in') {
         $email = $_POST['email'] ?? '';
@@ -42,9 +42,9 @@ if ($method === 'POST') {
             if (!session_regenerate_id(true)) {
                 throw new RuntimeException('Could not renew the session.');
             }
-            $_SESSION['coordinator'] = true;
+            $_SESSION['signed_in'] = true;
             $_SESSION['csrf'] = bin2hex(random_bytes(32));
-            header('Location: drives.html#coordinator-desk', true, 303);
+            header('Location: /', true, 303);
             exit;
         }
         http_response_code(422);
@@ -55,7 +55,7 @@ if ($method === 'POST') {
     }
 }
 
-$signedIn = ($_SESSION['coordinator'] ?? false) === true;
+$signedIn = registrySignedIn();
 $csrf = htmlspecialchars($_SESSION['csrf'], ENT_QUOTES, 'UTF-8');
 session_write_close();
 ?>
@@ -64,29 +64,31 @@ session_write_close();
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Sign in to AMANAT's classroom coordinator desk to register a donation drive.">
-  <title><?= $signedIn ? 'Coordinator session' : 'Coordinator sign-in' ?> | AMANAT</title>
+  <meta name="description" content="Sign in to the AMANAT Community Donation Drive Manager.">
+  <title><?= $signedIn ? 'Your session' : 'Sign in' ?> | AMANAT</title>
   <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/header.css">
   <link rel="stylesheet" href="css/login.css">
 </head>
 <body class="login-page">
-  <a class="skip-link" href="#main">Skip to sign-in</a>
+  <a class="skip-link" href="#main">Skip to main content</a>
   <header class="brand-header login-header">
-    <a class="wordmark" href="index.html">Amanat</a>
-    <a class="login-back" href="drives.html">Browse drives <span aria-hidden="true">↗</span></a>
+    <a class="wordmark" href="/">Amanat</a>
+    <?php if ($signedIn): ?>
+      <a class="login-back" href="/">Return home <span aria-hidden="true">↗</span></a>
+    <?php endif; ?>
   </header>
   <main id="main" class="login-main">
     <section class="login-panel" aria-labelledby="login-title">
-      <p class="login-eyebrow">Coordinator desk</p>
-      <h1 id="login-title"><?= $signedIn ? 'You’re signed in.' : 'Coordinator sign-in' ?></h1>
-      <p class="login-intro"><?= $signedIn ? 'Your demo coordinator session is active in this browser.' : 'Sign in to publish a donation drive for Islamabad or Rawalpindi.' ?></p>
+      <p class="login-eyebrow">Donation drive registry</p>
+      <h1 id="login-title"><?= $signedIn ? 'You’re signed in.' : 'Sign in to AMANAT' ?></h1>
+      <p class="login-intro"><?= $signedIn ? 'Your demo session is active in this browser.' : 'Use the demo account below to browse drives, make a pledge, or register a drive.' ?></p>
       <?php if ($error !== ''): ?>
         <p class="error-box" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
       <?php endif; ?>
       <?php if ($signedIn): ?>
-        <a class="button primary login-submit" href="drives.html#coordinator-desk">Open the coordinator desk <span aria-hidden="true">→</span></a>
+        <a class="button primary login-submit" href="/">Return to AMANAT <span aria-hidden="true">→</span></a>
         <form class="login-form" action="login.php" method="post">
           <input type="hidden" name="csrf" value="<?= $csrf ?>">
           <button class="button login-sign-out" type="submit" name="action" value="sign-out">Sign out</button>
@@ -107,7 +109,6 @@ session_write_close();
             <dt>Password</dt><dd><code><?= DEMO_PASSWORD ?></code></dd>
           </dl>
         </aside>
-        <p class="login-guest">Here to donate? <a href="drives.html#pledge-desk">Make a pledge as a guest</a>.</p>
       <?php endif; ?>
     </section>
     <figure class="login-photo">

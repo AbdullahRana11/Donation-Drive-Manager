@@ -17,14 +17,14 @@ This educational simulation manages commitments and bookings, not payments, actu
 
 The PHP version keeps the same drives, hubs and visual design. Donors can create, view, edit and revoke pledges. The server checks booking capacity, validates inputs and uses prepared statements, session ownership and CSRF protection. The interface shows loading, empty, success and error states without page reloads.
 
-Open [Coordinator sign-in](https://donation-drive-manager.onrender.com/login.php) to register a demo drive. Use the public demo email `coordinator@example.com` and password `demo`. Donors can still pledge as guests.
+The live app opens on the sign-in page. Use the public demo email `coordinator@example.com` and password `demo` to enter. Choose **Account** in the navigation to sign out.
 
 To run the app locally, enable `pdo_sqlite` in PHP 8.5 and run these commands from the repository root:
 
 ```sh
 cd assignment-2
 php database/seed.php
-php -S 127.0.0.1:8082 -t public
+php -S 127.0.0.1:8082 -t public public/index.php
 ```
 
 Open [the local PHP demo](http://127.0.0.1:8082/). The seed creates eight drives and six sample bookings. For public hosting, follow the [Docker deployment instructions](assignment-2/README.md#public-demonstration). GitHub Pages hosts the Assignment 1 prototype.
@@ -33,9 +33,9 @@ The [PHP 8.5 workflow](https://github.com/AbdullahRana11/Donation-Drive-Manager/
 
 ### Assignment 2 screenshots
 
-**Coordinator sign-in**
+**Sign-in screen**
 
-![AMANAT coordinator sign-in with the public demo credentials](assignment-2/screenshots/14-coordinator-login.png)
+![AMANAT sign-in screen with the public demo credentials](assignment-2/screenshots/14-coordinator-login.png)
 
 **Editing a saved pledge**
 
@@ -128,10 +128,11 @@ Donation-Drive-Manager/
 |   |   |-- schema.sql         Drive and pledge tables
 |   |   |-- fixtures.json      Sample drives and bookings
 |   |   `-- seed.php            Creates and seeds the SQLite database
+|   |-- pages/                 Private HTML pages
 |   |-- public/                Web server document root
-|   |   |-- *.html              Home, donation, hubs and receipt pages
+|   |   |-- index.php           Routes pages and requires sign-in
 |   |   |-- api.php             JSON API for drives and pledges
-|   |   |-- login.php           Coordinator sign-in and sign-out
+|   |   |-- login.php           Demo sign-in and sign-out
 |   |   |-- js/
 |   |   |   |-- app.js          Interface and rendering
 |   |   |   `-- server.js       Fetch requests and UI state
@@ -148,7 +149,7 @@ Donation-Drive-Manager/
 `-- README.md                   Setup and project guide
 ```
 
-Assignment 1 starts at the root `index.html`. Assignment 2 starts at `assignment-2/public/index.html` through the PHP server. The seed script creates `assignment-2/data/amanat.sqlite` outside the public directory, and Git ignores that runtime file.
+Assignment 1 starts at the root `index.html`. Assignment 2 starts at `assignment-2/public/index.php` through the PHP server and opens the login screen for new visitors. The seed script creates `assignment-2/data/amanat.sqlite` outside the public directory, and Git ignores that runtime file.
 
 ## Assignment 1 screenshots
 

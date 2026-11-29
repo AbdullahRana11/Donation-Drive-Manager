@@ -5,12 +5,14 @@ let bookingRows = [];
 let editingPledge = null;
 
 async function request(method = 'GET', payload) {
-  const options = { method, credentials: 'same-origin', cache: 'no-store' };
+  const options = { method, credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'application/json' } };
   if (payload !== undefined) {
-    options.headers = { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken };
+    options.headers['Content-Type'] = 'application/json';
+    options.headers['X-CSRF-Token'] = csrfToken;
     options.body = JSON.stringify(payload);
   }
   const response = await fetch('api.php', options);
+  if (response.status === 401) location.assign('login.php');
   const result = await response.json();
   if (!response.ok) throw new Error(result.error || 'The request failed.');
   csrfToken = result.csrf;
@@ -21,11 +23,6 @@ function applyState(state) {
   drives = state.drives;
   pledges = state.pledges;
   bookingRows = state.bookings;
-  if (document.body.dataset.page === 'registry') {
-    byId('coordinator-access').hidden = state.coordinatorSignedIn;
-    byId('drive-form').hidden = !state.coordinatorSignedIn;
-    byId('create-drive').disabled = !state.coordinatorSignedIn;
-  }
 }
 
 function refreshRegistry(state) {
