@@ -82,13 +82,19 @@ Run `npm test` from `assignment-3`. The integration suite uses an isolated dispo
 
 ![Donation drives with dashboard totals and filters](screenshots/02-donation-drives.png)
 
-![Full collection window offers the next available time](screenshots/03-slot-conflict.png)
+![Search and category filters narrow the registry to the Margalla quilt drive](screenshots/07-drive-search.png)
+
+![Collection hub schedule with booking counts for each time window](screenshots/08-hub-schedule.png)
+
+![Full collection window offers the next available time](screenshots/10-slot-conflict-detail.png)
 
 ![Coordinator desk showing a received pledge](screenshots/04-coordinator-check-in.png)
 
-![Updated donor receipt with check-in time](screenshots/05-received-receipt.png)
+![Updated donor receipt with check-in time](screenshots/11-received-receipt-detail.png)
 
 <img src="screenshots/06-mobile.png" width="360" alt="Donation drives at a 390 pixel viewport">
+
+<img src="screenshots/09-mobile-pledge.png" width="366" alt="Pledge form at a 390 pixel viewport with the calculated weight and simulated pickup eligibility">
 
 ## Host the client and API together
 

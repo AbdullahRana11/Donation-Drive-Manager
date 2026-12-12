@@ -18,6 +18,29 @@ This educational simulation manages commitments and bookings, not payments, actu
 
 Assignment 3 keeps AMANAT’s drives, pledges, hub schedules and receipts. It adds coordinator check-in, separate donor accounts and server-enforced roles. See the [Assignment 3 guide](assignment-3/README.md) for the demo, API, PHP-to-MongoDB mapping, tests and screenshots.
 
+### Assignment 3 screenshots
+
+**Donor drive search**
+
+![The React drive list narrowed to the Margalla quilt drive by search and category](assignment-3/screenshots/07-drive-search.png)
+
+**Coordinator check-in**
+
+![The coordinator desk shows a pledge marked as received](assignment-3/screenshots/04-coordinator-check-in.png)
+
+<details>
+<summary>Collection windows, booking conflict, donor receipt and mobile pledge form</summary>
+
+![The H-12 collection hub schedule shows available and fully booked windows](assignment-3/screenshots/08-hub-schedule.png)
+
+![A full booking window offers the next available time](assignment-3/screenshots/10-slot-conflict-detail.png)
+
+![The donor receipt shows the pledge as received and records its check-in time](assignment-3/screenshots/11-received-receipt-detail.png)
+
+<img src="assignment-3/screenshots/09-mobile-pledge.png" width="366" alt="Mobile pledge form showing the weight and simulated pickup eligibility">
+
+</details>
+
 ## Assignment 2 PHP and SQLite
 
 The PHP version keeps the same drives, hubs and visual design. Donors can create, view, edit and revoke pledges. The server checks booking capacity, validates inputs and uses prepared statements, session ownership and CSRF protection. The interface shows loading, empty, success and error states without page reloads.
