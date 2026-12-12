@@ -12,6 +12,11 @@ This educational simulation manages commitments and bookings, not payments, actu
 | --- | --- | --- |
 | Assignment 1 | Client-side prototype using HTML, CSS and JavaScript | [GitHub Pages demo](https://abdullahrana11.github.io/Donation-Drive-Manager/) |
 | Assignment 2 | PHP 8.5 with PDO, SQLite and a Fetch/JSON interface | [Live demo on Render](https://donation-drive-manager.onrender.com/) · [Source and setup guide](assignment-2/README.md) |
+| Assignment 3 | React, Express, Node.js and MongoDB with donor and coordinator roles | [Local setup and walkthrough](assignment-3/README.md) |
+
+## Assignment 3 MERN application
+
+Assignment 3 keeps AMANAT’s drives, pledges, hub schedules and receipts. It adds coordinator check-in, separate donor accounts and server-enforced roles. See the [Assignment 3 guide](assignment-3/README.md) for the demo, API, PHP-to-MongoDB mapping, tests and screenshots.
 
 ## Assignment 2 PHP and SQLite
 
@@ -143,6 +148,12 @@ Donation-Drive-Manager/
 |   |-- screenshots/           PHP application screenshots
 |   |-- Dockerfile              PHP 8.5 and Apache hosting image
 |   `-- start-hosted.sh         Starts Apache and seeds a new database
+|-- assignment-3/              React, Express and MongoDB extension
+|   |-- client/                 React screens and reusable components
+|   |-- server/                 API, data model, validation and seed
+|   |-- tests/                  MongoDB integration and authorization tests
+|   |-- screenshots/           Assignment 3 browser captures
+|   `-- README.md               Local demo, API and data model mapping
 |-- .github/workflows/
 |   `-- assignment-2.yml        PHP 8.5 checks in GitHub Actions
 |-- .gitignore                  Local report/reference/temp exclusions
