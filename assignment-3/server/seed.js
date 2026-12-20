@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { passwordHash } from './auth.js';
 import { connect } from './db.js';
-import { HUBS, pktDate } from './rules.js';
+import { HUBS, pktDate } from '../shared/constants.js';
 
 export const demoUsers = [
   { email: 'donor@example.com', name: 'Demo Donor', role: 'donor', env: 'DEMO_DONOR_PASSWORD' },

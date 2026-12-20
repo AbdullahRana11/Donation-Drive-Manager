@@ -6,7 +6,7 @@ import { MongoClient } from 'mongodb';
 import { MongoMemoryReplSet } from 'mongodb-memory-server';
 import { createApp } from '../server/app.js';
 import { initialize } from '../server/db.js';
-import { pktDate } from '../server/rules.js';
+import { pktDate } from '../shared/constants.js';
 import { demoUsers, seed } from '../server/seed.js';
 
 test('AMANAT REST workflow and permissions', { timeout: 240_000 }, async t => {
@@ -63,8 +63,13 @@ test('AMANAT REST workflow and permissions', { timeout: 240_000 }, async t => {
 
   await t.test('sign-in, server-owned roles and protected writes', async () => {
     assert.equal((await guest.call('/health')).status, 'ok');
-    await guest.call('/drives', { status: 401 });
+    assert.equal((await guest.call('/drives')).drives.length, 8);
+    assert.equal((await guest.call('/hubs')).hubs.length, 4);
+    assert.equal((await guest.call('/hubs/h12/windows?date=' + pktDate(1))).windows.length, 4);
+    await guest.call('/pledges', { status: 401 });
     await guest.call('/pledges', { method: 'POST', body: plan, status: 401 });
+    await guest.call('/drives', { method: 'POST', body: driveDraft, status: 401 });
+    await guest.call('/check-ins', { status: 401 });
     await donor.login(demoUsers[0], 'wrong-password', 401);
     assert.equal((await donor.login(demoUsers[0])).user.role, 'donor');
     assert.equal((await other.login(demoUsers[1])).user.role, 'donor');
@@ -97,7 +102,8 @@ test('AMANAT REST workflow and permissions', { timeout: 240_000 }, async t => {
     const edited = await donor.call('/pledges/' + pledge.id, { method: 'PATCH', body: moved });
     assert.equal(edited.pledge.quantity, 6);
     assert.equal(edited.pledge.slot, moved.slot);
-    await donor.call('/auth/logout', { method: 'POST', body: {}, status: 204 });
+    await donor.call('/auth/logout', { method: 'POST', status: 403, withoutCsrf: true });
+    await donor.call('/auth/logout', { method: 'POST', status: 204 });
     await donor.call('/pledges', { status: 401 });
     await donor.login(demoUsers[0]);
     assert.equal((await donor.call('/pledges')).pledges[0].quantity, 6);

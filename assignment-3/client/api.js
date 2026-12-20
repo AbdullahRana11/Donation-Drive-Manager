@@ -19,6 +19,7 @@ export async function request(path, { method = 'GET', data, csrf, signal } = {})
 
 export function useResource(path, revision = 0) {
   const [resource, setResource] = useState({ path: null, loading: true });
+  const [tick, setTick] = useState(0);
   useEffect(() => {
     if (!path) return;
     const controller = new AbortController();
@@ -31,6 +32,7 @@ export function useResource(path, revision = 0) {
         if (!controller.signal.aborted) setResource({ path, error });
       });
     return () => controller.abort();
-  }, [path, revision]);
-  return resource.path === path ? resource : { loading: Boolean(path) };
+  }, [path, revision, tick]);
+  const current = resource.path === path ? resource : { loading: Boolean(path) };
+  return { ...current, reload: () => setTick(value => value + 1) };
 }
