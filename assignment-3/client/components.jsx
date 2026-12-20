@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CATEGORIES, DONOR_TYPES, HUBS, HUB_BY_ID, PRIORITIES, isFuture, pktDate, WINDOWS } from '../server/rules.js';
+import { CATEGORIES, DONOR_TYPES, HUBS, HUB_BY_ID, PRIORITIES, isFuture, pktDate, WINDOWS } from '../shared/constants.js';
 import { useResource } from './api.js';
 
 export const number = value => new Intl.NumberFormat('en-PK', { maximumFractionDigits: 2 }).format(value);

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { bookingInput, donorInput, HttpError, isFuture, WINDOWS } from './rules.js';
+import { isFuture, WINDOWS } from '../shared/constants.js';
+import { bookingInput, donorInput, HttpError } from './rules.js';
 
 export const reference = prefix => prefix + '-' + randomUUID().slice(0, 13).replace('-', '').toUpperCase();
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { CATEGORIES, HUB_BY_ID, HUBS, pktDate } from '../server/rules.js';
+import { CATEGORIES, HUB_BY_ID, HUBS, pktDate } from '../shared/constants.js';
 import { request, useResource } from './api.js';
 import { closed, DriveCard, DriveForm, hubOptions, Message, needs, number, PledgeForm, Select, State } from './components.jsx';
 import './styles.css';

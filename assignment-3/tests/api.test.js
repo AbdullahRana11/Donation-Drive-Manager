@@ -6,7 +6,7 @@ import { MongoClient } from 'mongodb';
 import { MongoMemoryReplSet } from 'mongodb-memory-server';
 import { createApp } from '../server/app.js';
 import { initialize } from '../server/db.js';
-import { pktDate } from '../server/rules.js';
+import { pktDate } from '../shared/constants.js';
 import { demoUsers, seed } from '../server/seed.js';
 
 test('AMANAT REST workflow and permissions', { timeout: 240_000 }, async t => {

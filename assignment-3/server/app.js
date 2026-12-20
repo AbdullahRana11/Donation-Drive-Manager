@@ -8,7 +8,8 @@ import { rateLimit } from 'express-rate-limit';
 import helmet from 'helmet';
 import { passwordHash, requireCoordinator, requireCsrf, requireUser, verifyPassword } from './auth.js';
 import { changePledge, listDrives, record, reference, windowCounts } from './registry.js';
-import { dateField, driveInput, HttpError, HUBS, HUB_BY_ID } from './rules.js';
+import { HUBS, HUB_BY_ID } from '../shared/constants.js';
+import { dateField, driveInput, HttpError } from './rules.js';
 
 export async function createApp({ client, db, secret, secureCookies = false, trustProxy = false }) {
   if (!secret || secret.length < 32) throw new Error('Set SESSION_SECRET to at least 32 random characters.');

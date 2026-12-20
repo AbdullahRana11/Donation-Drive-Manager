@@ -1,5 +1,5 @@
 import { MongoClient } from 'mongodb';
-import { CATEGORIES, DONOR_TYPES, HUBS, PRIORITIES, WINDOWS } from './rules.js';
+import { CATEGORIES, DONOR_TYPES, HUBS, PRIORITIES, WINDOWS } from '../shared/constants.js';
 
 const string = { bsonType: 'string' };
 const date = { bsonType: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$' };
