@@ -154,12 +154,11 @@ function Receipt({ drive, pledge }) {
 }
 
 function Pledges({ drives, revision, onEdit, onReceipt, onRevoke }) {
-  const [retry, setRetry] = useState(0);
-  const records = useResource('/pledges', revision + retry);
+  const records = useResource('/pledges', revision);
   const byId = new Map(drives.map(drive => [drive.id, drive]));
   return <section className="interior" aria-labelledby="pledges-title">
     <div className="section-title"><div><p className="eyebrow">Your donations</p><h1 id="pledges-title">My pledges</h1></div><a className="button secondary" href="#drives">Browse drives</a></div>
-    <State resource={records} onRetry={() => setRetry(value => value + 1)}>{({ pledges }) =>
+    <State resource={records} onRetry={records.reload}>{({ pledges }) =>
       pledges.length ? <div className="record-list">{pledges.map(pledge => {
         const drive = byId.get(pledge.driveId);
         if (!drive) return null;
@@ -182,8 +181,7 @@ function Pledges({ drives, revision, onEdit, onReceipt, onRevoke }) {
 function CollectionHubs({ revision }) {
   const [hub, setHub] = useState(HUBS[0].id);
   const [date, setDate] = useState(pktDate(1));
-  const [retry, setRetry] = useState(0);
-  const result = useResource(date ? '/hubs/' + hub + '/windows?date=' + date : null, revision + retry);
+  const result = useResource(date ? '/hubs/' + hub + '/windows?date=' + date : null, revision);
   return <section className="interior" aria-labelledby="hubs-title">
     <div className="section-title"><div><p className="eyebrow">Islamabad &amp; Rawalpindi</p><h1 id="hubs-title">Collection hubs</h1></div></div>
     <div className="hub-grid" role="group" aria-label="Choose a collection hub">{HUBS.map(item =>
@@ -192,7 +190,7 @@ function CollectionHubs({ revision }) {
       </button>)}</div>
     <div className="stack form-card"><h2>{HUB_BY_ID[hub].name}</h2>
       <label>Collection date<input type="date" min={pktDate()} max={pktDate(365)} value={date} onChange={event => setDate(event.target.value)} /></label>
-      {date && <State resource={result} onRetry={() => setRetry(value => value + 1)}>{({ windows }) =>
+      {date && <State resource={result} onRetry={result.reload}>{({ windows }) =>
         <ul className="windows">{windows.map(window => <li key={window.slot}><span>{window.slot} PKT</span><strong>{window.past ? 'Passed' : window.booked + ' / ' + window.capacity + ' booked'}</strong></li>)}</ul>
       }</State>}
     </div>
@@ -202,10 +200,9 @@ function CollectionHubs({ revision }) {
 function Coordinator({ drives, revision, mutate, onSave }) {
   const [hub, setHub] = useState('');
   const [status, setStatus] = useState('reserved');
-  const [retry, setRetry] = useState(0);
   const [error, setError] = useState('');
   const [pending, setPending] = useState('');
-  const queue = useResource('/check-ins' + (hub ? '?hub=' + hub : ''), revision + retry);
+  const queue = useResource('/check-ins' + (hub ? '?hub=' + hub : ''), revision);
   const byId = new Map(drives.map(drive => [drive.id, drive]));
   async function receive(pledge) {
     setPending(pledge.id);
@@ -230,7 +227,7 @@ function Coordinator({ drives, revision, mutate, onSave }) {
       ]} /></label>
     </div>
     {error && <Message kind="error">{error}</Message>}
-    <State resource={queue} onRetry={() => setRetry(value => value + 1)}>{({ queue: entries }) => {
+    <State resource={queue} onRetry={queue.reload}>{({ queue: entries }) => {
       const visible = entries.filter(item => item.status === status);
       return visible.length ? <div className="record-list">{visible.map(pledge => <article className="record" key={pledge.id}>
         <div><span className="reference">{pledge.id}</span>
@@ -329,11 +326,10 @@ function Workspace({ session, onSignOut, onExpire }) {
 
 function App() {
   const [session, setSession] = useState(undefined);
-  const [retry, setRetry] = useState(0);
-  const initial = useResource(session === undefined ? '/auth/session' : null, retry);
+  const initial = useResource(session === undefined ? '/auth/session' : null);
   const current = session ?? (initial.data || null);
   if (session === undefined && (initial.loading || initial.error)) {
-    return <main className="shell entry-status"><State resource={initial} onRetry={() => setRetry(value => value + 1)}>{() => null}</State></main>;
+    return <main className="shell entry-status"><State resource={initial} onRetry={initial.reload}>{() => null}</State></main>;
   }
   if (!current?.user) return <Login onSignIn={value => { location.hash = 'drives'; setSession(value); }} />;
   return <Workspace session={current} onSignOut={() => setSession({ user: null })} onExpire={() => setSession({ user: null })} />;

@@ -49,12 +49,11 @@ export function DriveCard({ drive, onPledge }) {
 export function SlotPicker({ hub, date, pledge, slot, onChange, revision }) {
   const query = new URLSearchParams({ date });
   if (pledge) query.set('pledge', pledge);
-  const [retry, setRetry] = useState(0);
-  const result = useResource(date && hub ? '/hubs/' + hub + '/windows?' + query : null, revision + retry);
+  const result = useResource(date && hub ? '/hubs/' + hub + '/windows?' + query : null, revision);
   return <div className="slot-picker">
     {result.error && <div className="state-error">
       <Message kind="error">{result.error.message}</Message>
-      <button type="button" className="button secondary" onClick={() => setRetry(value => value + 1)}>Retry windows</button>
+      <button type="button" className="button secondary" onClick={result.reload}>Retry windows</button>
     </div>}
     <label>Collection window (PKT)
       <Select name="slot" required value={slot} onChange={event => onChange(event.target.value)}
