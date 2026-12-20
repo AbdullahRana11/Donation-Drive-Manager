@@ -1,12 +1,12 @@
 import express from 'express';
 import { HUB_BY_ID } from '../../shared/constants.js';
-import { requireCoordinator } from '../auth.js';
+import { requireCoordinator, requireCsrf, requireUser } from '../auth.js';
 import { record } from '../registry.js';
 import { HttpError } from '../rules.js';
 
 export function checkinsRouter({ db }) {
   const router = express.Router();
-  router.use(requireCoordinator);
+  router.use(requireUser, requireCoordinator);
 
   router.get('/', async (req, res) => {
     const filter = { owner: { $ne: null } };
@@ -20,7 +20,7 @@ export function checkinsRouter({ db }) {
     res.json({ queue: queue.map(record) });
   });
 
-  router.patch('/:id', async (req, res) => {
+  router.patch('/:id', requireCsrf, async (req, res) => {
     if (req.body.status !== 'received') throw new HttpError(422, 'Check-in status must be received.');
     const { id } = req.params;
     const filter = { _id: id, owner: { $ne: null } };

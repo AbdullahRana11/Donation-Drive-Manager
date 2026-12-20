@@ -6,7 +6,7 @@ import MongoStore from 'connect-mongo';
 import express from 'express';
 import session from 'express-session';
 import helmet from 'helmet';
-import { passwordHash, requireCsrf, requireUser } from './auth.js';
+import { passwordHash } from './auth.js';
 import { HttpError } from './rules.js';
 import { authRouter } from './routes/auth.js';
 import { checkinsRouter } from './routes/checkins.js';
@@ -27,7 +27,8 @@ export async function createApp({ client, db, secret, secureCookies = false, tru
   } }));
   app.use('/api', express.json({ limit: '20kb' }), (req, res, next) => {
     res.set('Cache-Control', 'no-store');
-    if (['POST', 'PATCH', 'PUT'].includes(req.method) && (!req.is('application/json') || !req.body || Array.isArray(req.body))) {
+    if (['POST', 'PATCH', 'PUT'].includes(req.method) && req.path !== '/auth/logout'
+        && (!req.is('application/json') || !req.body || Array.isArray(req.body))) {
       throw new HttpError(415, 'Send an application/json object.');
     }
     next();
@@ -38,11 +39,6 @@ export async function createApp({ client, db, secret, secureCookies = false, tru
   });
   app.use('/api', session({ name: 'amanat3', secret, store, resave: false, saveUninitialized: false, cookie }));
   app.use('/api/auth', authRouter({ db, dummyHash, secureCookies }));
-
-  app.use('/api', requireUser, (req, res, next) => {
-    if (['GET', 'HEAD'].includes(req.method)) return next();
-    requireCsrf(req, res, next);
-  });
   app.use('/api/drives', drivesRouter({ db }));
   app.use('/api/hubs', hubsRouter({ db }));
   app.use('/api/pledges', pledgesRouter({ client, db }));

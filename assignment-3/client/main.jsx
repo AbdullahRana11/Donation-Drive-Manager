@@ -294,7 +294,7 @@ function Workspace({ session, onSignOut, onExpire }) {
   return <>
     <a href="#main" className="skip-link">Skip to main content</a>
     <Header user={session.user} section={section} onSignOut={async () => {
-      try { await mutate('/auth/logout', 'POST', {}); onSignOut(); } catch (cause) { setError(cause.message); }
+      try { await mutate('/auth/logout', 'POST'); onSignOut(); } catch (cause) { setError(cause.message); }
     }} />
     <main className="shell workspace" id="main">
       {notice && <Message kind="success">{notice}</Message>}
