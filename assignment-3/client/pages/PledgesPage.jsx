@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { HUB_BY_ID } from '../../shared/constants.js';
 import { useResource } from '../api.js';
 import { closed, Modal, State } from '../components/Feedback.jsx';
@@ -31,7 +32,7 @@ export function PledgesPage() {
   }
 
   return <section className="interior" aria-labelledby="pledges-title">
-    <div className="section-title"><div><p className="eyebrow">Your donations</p><h1 id="pledges-title">My pledges</h1></div><a className="button secondary" href="#drives">Browse drives</a></div>
+    <div className="section-title"><div><p className="eyebrow">Your donations</p><h1 id="pledges-title">My pledges</h1></div><Link className="button secondary" to="/drives">Browse drives</Link></div>
     <State resource={drivesResource}>{({ drives }) => {
       const byId = new Map(drives.map(drive => [drive.id, drive]));
       return <State resource={records}>{({ pledges }) =>
@@ -49,7 +50,7 @@ export function PledgesPage() {
               </>}
             </div>
           </article>;
-        })}</div> : <div className="empty"><h3>No pledges yet</h3><p>Choose a drive and reserve a collection window to get started.</p><a href="#drives" className="button primary">Find a drive</a></div>
+        })}</div> : <div className="empty"><h3>No pledges yet</h3><p>Choose a drive and reserve a collection window to get started.</p><Link to="/drives" className="button primary">Find a drive</Link></div>
       }</State>;
     }}</State>
     {overlay?.mode === 'pledge' && <Modal title="Edit pledge" onClose={close}>

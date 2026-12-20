@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { CATEGORIES, HUB_BY_ID, HUBS } from '../../shared/constants.js';
 import { useResource } from '../api.js';
 import { DriveCard } from '../components/DriveCard.jsx';
@@ -8,13 +9,27 @@ import { Receipt } from '../components/Receipt.jsx';
 import { useSession } from '../context/SessionContext.jsx';
 
 export function DrivesPage() {
-  const { revision, refresh } = useSession();
+  const { user, revision, refresh } = useSession();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
   const [hub, setHub] = useState('');
   const [onlyOpen, setOnlyOpen] = useState(true);
   const [overlay, setOverlay] = useState(null);
   const data = useResource('/drives', revision);
+
+  useEffect(() => {
+    if (!user || !location.state?.pledgeDriveId || !data.data?.drives) return;
+    const match = data.data.drives.find(drive => drive.id === location.state.pledgeDriveId);
+    if (match && !closed(match)) setOverlay({ mode: 'pledge', drive: match });
+    navigate('/drives', { replace: true, state: null });
+  }, [user, location.state, data.data, navigate]);
+
+  function startPledge(drive) {
+    if (!user) return navigate('/login', { state: { from: '/drives', pledgeDriveId: drive.id } });
+    setOverlay({ mode: 'pledge', drive });
+  }
 
   function clear() {
     setSearch('');
@@ -56,7 +71,7 @@ export function DrivesPage() {
           <label>Hub<Select value={hub} onChange={event => setHub(event.target.value)} options={hubOptions} /></label>
           <label className="check"><input type="checkbox" checked={onlyOpen} onChange={event => setOnlyOpen(event.target.checked)} /> Hide closed drives</label>
         </div>
-        {visible.length ? <div className="card-grid">{visible.map(drive => <DriveCard key={drive.id} drive={drive} onPledge={item => setOverlay({ mode: 'pledge', drive: item })} />)}</div>
+        {visible.length ? <div className="card-grid">{visible.map(drive => <DriveCard key={drive.id} drive={drive} onPledge={startPledge} />)}</div>
           : <div className="empty"><h3>No matching drives</h3><p>Try a different search or clear the filters.</p><button className="button secondary" onClick={clear}>Clear filters</button></div>}
       </section>
       {overlay?.mode === 'pledge' && <Modal title={overlay.drive.title} onClose={() => setOverlay(null)}>

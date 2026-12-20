@@ -1,12 +1,19 @@
 import { useState } from 'react';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { request } from '../api.js';
 import { Brand, Message } from '../components/Feedback.jsx';
 import { useSession } from '../context/SessionContext.jsx';
 
-export function LoginPage({ onSuccess }) {
-  const { signIn } = useSession();
+export function LoginPage() {
+  const { user, signIn } = useSession();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const from = location.state?.from || '/drives';
+  const nextState = location.state?.pledgeDriveId ? { pledgeDriveId: location.state.pledgeDriveId } : undefined;
+
+  if (user) return <Navigate to={from} replace state={nextState} />;
 
   async function submit(event) {
     event.preventDefault();
@@ -16,7 +23,7 @@ export function LoginPage({ onSuccess }) {
     try {
       const result = await request('/auth/login', { method: 'POST', data });
       signIn(result);
-      onSuccess?.();
+      navigate(from, { replace: true, state: nextState });
     } catch (cause) {
       setError(cause.message);
     } finally {
@@ -25,7 +32,7 @@ export function LoginPage({ onSuccess }) {
   }
 
   return <div className="login-page">
-    <header className="login-header shell"><Brand href="#" /><span>Twin Cities donation drive registry</span></header>
+    <header className="login-header shell"><Brand to="/drives" /><Link className="muted" to="/drives">Browse drives without signing in →</Link></header>
     <main className="login-layout shell">
       <section className="login-panel" aria-labelledby="login-title">
         <p className="eyebrow">Community donation drive manager</p>

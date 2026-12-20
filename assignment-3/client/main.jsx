@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { Message, State } from './components/Feedback.jsx';
-import { Header, pages } from './components/Header.jsx';
+import { Header } from './components/Header.jsx';
 import { SessionProvider, useSession } from './context/SessionContext.jsx';
 import { CoordinatorPage } from './pages/CoordinatorPage.jsx';
 import { DrivesPage } from './pages/DrivesPage.jsx';
@@ -10,46 +11,52 @@ import { LoginPage } from './pages/LoginPage.jsx';
 import { PledgesPage } from './pages/PledgesPage.jsx';
 import './styles.css';
 
-function Workspace() {
-  const { user, notice, pageError } = useSession();
-  const [hash, setHash] = useState(location.hash.slice(1));
+function RequireAuth({ role, children }) {
+  const { user } = useSession();
+  const location = useLocation();
+  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  if (role && user.role !== role) return <Navigate to="/drives" replace />;
+  return children;
+}
+
+function Layout() {
+  const { notice, pageError } = useSession();
+  const { pathname } = useLocation();
 
   useEffect(() => {
-    const sync = () => {
-      const next = location.hash.slice(1);
-      if (Object.hasOwn(pages, next)) {
-        setHash(next);
-        window.scrollTo(0, 0);
-      }
-    };
-    window.addEventListener('hashchange', sync);
-    return () => window.removeEventListener('hashchange', sync);
-  }, []);
-
-  const section = Object.hasOwn(pages, hash) && (hash !== 'coordinator' || user.role === 'coordinator') ? hash : 'drives';
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   return <>
     <a href="#main" className="skip-link">Skip to main content</a>
-    <Header section={section} />
+    <Header />
     <main className="shell workspace" id="main">
       {notice && <Message kind="success">{notice}</Message>}
       {pageError && <Message kind="error">{pageError}</Message>}
-      {section === 'pledges' ? <PledgesPage />
-        : section === 'hubs' ? <HubsPage />
-        : section === 'coordinator' ? <CoordinatorPage />
-        : <DrivesPage />}
+      <Outlet />
     </main>
     <footer className="shell footer"><span>AMANAT · Twin Cities</span><span>Classroom demonstration</span></footer>
   </>;
 }
 
 function App() {
-  const { user, initial, loading } = useSession();
+  const { initial, loading } = useSession();
   if (loading) {
     return <main className="shell entry-status"><State resource={initial}>{() => null}</State></main>;
   }
-  if (!user) return <LoginPage onSuccess={() => { location.hash = 'drives'; }} />;
-  return <Workspace />;
+  return <Routes>
+    <Route path="/login" element={<LoginPage />} />
+    <Route element={<Layout />}>
+      <Route path="/" element={<Navigate to="/drives" replace />} />
+      <Route path="/drives" element={<DrivesPage />} />
+      <Route path="/hubs" element={<HubsPage />} />
+      <Route path="/pledges" element={<RequireAuth><PledgesPage /></RequireAuth>} />
+      <Route path="/coordinator" element={<RequireAuth role="coordinator"><CoordinatorPage /></RequireAuth>} />
+      <Route path="*" element={<Navigate to="/drives" replace />} />
+    </Route>
+  </Routes>;
 }
 
-createRoot(document.getElementById('root')).render(<SessionProvider><App /></SessionProvider>);
+createRoot(document.getElementById('root')).render(
+  <BrowserRouter><SessionProvider><App /></SessionProvider></BrowserRouter>,
+);

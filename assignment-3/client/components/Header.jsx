@@ -1,29 +1,39 @@
 import { useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useSession } from '../context/SessionContext.jsx';
 import { Brand } from './Feedback.jsx';
 
-export const pages = { drives: 'Donation drives', pledges: 'My pledges', hubs: 'Collection hubs', coordinator: 'Coordinator desk' };
-
-export function Header({ section }) {
+export function Header() {
   const { user, signOut } = useSession();
   const [pending, setPending] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
 
   async function handleSignOut() {
     setPending(true);
-    try { await signOut(); } finally { setPending(false); }
+    try {
+      await signOut();
+      navigate('/drives');
+    } finally {
+      setPending(false);
+    }
   }
 
   return <header className="site-header">
     <div className="masthead shell">
-      <div className="identity"><Brand href="#drives" /><span>Community donation drive manager</span></div>
+      <div className="identity"><Brand to="/drives" /><span>Community donation drive manager</span></div>
       <div className="session-controls">
-        <span><strong>{user.name}</strong><small>{user.role}</small></span>
-        <button className="button secondary" onClick={handleSignOut} disabled={pending}>{pending ? 'Signing out…' : 'Sign out'}</button>
+        {user ? <>
+          <span><strong>{user.name}</strong><small>{user.role}</small></span>
+          <button className="button secondary" onClick={handleSignOut} disabled={pending}>{pending ? 'Signing out…' : 'Sign out'}</button>
+        </> : <Link className="button primary" to="/login" state={{ from: location.pathname }}>Sign in</Link>}
       </div>
     </div>
     <nav className="main-nav shell" aria-label="Main navigation">
-      {Object.entries(pages).filter(([key]) => key !== 'coordinator' || user.role === 'coordinator').map(([key, label]) =>
-        <a href={'#' + key} aria-current={section === key ? 'page' : undefined} key={key}>{label}</a>)}
+      <NavLink to="/drives">Donation drives</NavLink>
+      {user && <NavLink to="/pledges">My pledges</NavLink>}
+      <NavLink to="/hubs">Collection hubs</NavLink>
+      {user?.role === 'coordinator' && <NavLink to="/coordinator">Coordinator desk</NavLink>}
     </nav>
   </header>;
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { HUBS, isFuture, WINDOWS } from '../../shared/constants.js';
 
 export const number = value => new Intl.NumberFormat('en-PK', { maximumFractionDigits: 2 }).format(value);
@@ -7,8 +8,8 @@ export const needs = drive => Math.max(0, drive.targetUnits - drive.pledgedUnits
 export const hubOptions = [{ value: '', label: 'All collection hubs' },
   ...HUBS.map(hub => ({ value: hub.id, label: hub.name }))];
 
-export function Brand({ href = '#drives' }) {
-  return <a href={href} className="brand" aria-label="AMANAT home">Amanat<span aria-hidden="true" /></a>;
+export function Brand({ to = '/drives' }) {
+  return <Link to={to} className="brand" aria-label="AMANAT home">Amanat<span aria-hidden="true" /></Link>;
 }
 
 export function Message({ children, kind = 'note' }) {
