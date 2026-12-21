@@ -1,9 +1,66 @@
 import { useState } from 'react';
-import { HUB_BY_ID } from '../../shared/constants.js';
+import { HUB_BY_ID, pktDate, PRIORITIES } from '../../shared/constants.js';
 import { useResource } from '../api.js';
 import { DriveForm } from '../components/DriveForm.jsx';
 import { hubOptions, Message, Select, State } from '../components/Feedback.jsx';
 import { useSession } from '../context/SessionContext.jsx';
+
+function DriveEditPanel({ drives, onSave }) {
+  const { mutate } = useSession();
+  const [selectedId, setSelectedId] = useState(drives[0]?.id || '');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const drive = drives.find(item => item.id === selectedId) || drives[0];
+
+  if (!drive) return null;
+
+  async function submit(event) {
+    event.preventDefault();
+    const fields = Object.fromEntries(new FormData(event.currentTarget));
+    const data = {
+      title: fields.title,
+      priority: fields.priority,
+      deadline: fields.deadline,
+      targetUnits: Number(fields.targetUnits),
+      qualityRule: fields.qualityRule,
+      closed: fields.closed === 'on',
+      distributionNote: fields.distributionNote || '',
+    };
+    setBusy(true);
+    setError('');
+    try {
+      await mutate('/drives/' + drive.id, 'PATCH', data);
+      onSave(`Drive ${drive.id} was updated.`);
+    } catch (cause) {
+      setError(cause.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <form key={drive.id} className="stack form-card" onSubmit={submit}>
+    <label>Select drive
+      <Select value={drive.id} onChange={event => { setSelectedId(event.target.value); setError(''); }}
+        options={drives.map(item => ({ value: item.id, label: `${item.id} — ${item.title}` }))} />
+    </label>
+    <label>Drive title<input name="title" required minLength="5" maxLength="140" defaultValue={drive.title} /></label>
+    <div className="form-grid">
+      <label>Priority<Select name="priority" options={PRIORITIES} defaultValue={drive.priority} required /></label>
+      <label>Target units (min received: {drive.receivedUnits})
+        <input name="targetUnits" type="number" min={Math.max(1, drive.receivedUnits)} max="1000000" required defaultValue={drive.targetUnits} />
+      </label>
+      <label>Deadline<input name="deadline" type="date" min={pktDate()} max={pktDate(365)} required defaultValue={drive.deadline} /></label>
+    </div>
+    <label>Quality rule<textarea name="qualityRule" rows="2" minLength="10" maxLength="350" required defaultValue={drive.qualityRule} /></label>
+    <label>Distribution impact note (optional)
+      <textarea name="distributionNote" rows="2" maxLength="300" defaultValue={drive.distributionNote || ''}
+        placeholder="e.g. 120 quilts delivered to Sector H-12 shelter" />
+    </label>
+    <label className="check"><input type="checkbox" name="closed" defaultChecked={Boolean(drive.closed)} /> Close this drive to new pledges</label>
+    {error && <Message kind="error">{error}</Message>}
+    <button className="button primary" disabled={busy}>{busy ? 'Saving…' : 'Save drive changes'}</button>
+  </form>;
+}
 
 export function CoordinatorPage() {
   const { revision, mutate, refresh } = useSession();
@@ -40,17 +97,20 @@ export function CoordinatorPage() {
     {error && <Message kind="error">{error}</Message>}
     <State resource={drivesResource}>{({ drives }) => {
       const byId = new Map(drives.map(drive => [drive.id, drive]));
-      return <State resource={queue}>{({ queue: entries }) => {
-        const visible = entries.filter(item => item.status === status);
-        return visible.length ? <div className="record-list">{visible.map(pledge => <article className="record" key={pledge.id}>
-          <div><span className="reference">{pledge.id}</span>
-            <h2>{byId.get(pledge.driveId)?.title}</h2>
-            <p>{pledge.name} · {pledge.quantity} {byId.get(pledge.driveId)?.unitName} · {HUB_BY_ID[pledge.hub].name}</p>
-            <p className="muted">{pledge.date} · {pledge.slot} PKT</p></div>
-          <div className="record-actions">{pledge.status === 'received' ? <span className="pill received">Received</span>
-            : <button className="button primary" disabled={Boolean(pending)} onClick={() => receive(pledge)}>{pending === pledge.id ? 'Checking in…' : 'Mark as received'}</button>}</div>
-        </article>)}</div> : <div className="empty"><h3>No {status === 'received' ? 'received pledges' : 'pledges awaiting check-in'}</h3><p>New bookings show up here once a donor reserves a slot.</p></div>;
-      }}</State>;
+      return <>
+        <State resource={queue}>{({ queue: entries }) => {
+          const visible = entries.filter(item => item.status === status);
+          return visible.length ? <div className="record-list">{visible.map(pledge => <article className="record" key={pledge.id}>
+            <div><span className="reference">{pledge.id}</span>
+              <h2>{byId.get(pledge.driveId)?.title}</h2>
+              <p>{pledge.name} · {pledge.quantity} {byId.get(pledge.driveId)?.unitName} · {HUB_BY_ID[pledge.hub].name}</p>
+              <p className="muted">{pledge.date} · {pledge.slot} PKT</p></div>
+            <div className="record-actions">{pledge.status === 'received' ? <span className="pill received">Received</span>
+              : <button className="button primary" disabled={Boolean(pending)} onClick={() => receive(pledge)}>{pending === pledge.id ? 'Checking in…' : 'Mark as received'}</button>}</div>
+          </article>)}</div> : <div className="empty"><h3>No {status === 'received' ? 'received pledges' : 'pledges awaiting check-in'}</h3><p>New bookings show up here once a donor reserves a slot.</p></div>;
+        }}</State>
+        <details className="register"><summary>Edit or close a drive</summary><DriveEditPanel drives={drives} onSave={refresh} /></details>
+      </>;
     }}</State>
     <details className="register"><summary>Register a new drive</summary><DriveForm onSave={refresh} /></details>
   </section>;

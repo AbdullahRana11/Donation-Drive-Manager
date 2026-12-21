@@ -10,6 +10,7 @@ export function DriveCard({ drive, onPledge }) {
     <h3>{drive.title}</h3>
     <p className="muted">{HUB_BY_ID[drive.hub].name}</p>
     <p>{drive.qualityRule}</p>
+    {drive.distributionNote && <p className="impact-note"><strong>Impact update:</strong> {drive.distributionNote}</p>}
     <div className="progress-block">
       <p><strong>{number(drive.pledgedUnits)}</strong> of {number(drive.targetUnits)} {drive.unitName} pledged</p>
       <progress aria-label={'Pledge progress for ' + drive.title} max="100" value={percentage} />

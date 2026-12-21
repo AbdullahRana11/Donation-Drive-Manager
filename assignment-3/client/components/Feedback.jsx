@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { HUBS, isFuture, WINDOWS } from '../../shared/constants.js';
 
 export const number = value => new Intl.NumberFormat('en-PK', { maximumFractionDigits: 2 }).format(value);
-export const closed = drive => !isFuture(drive.deadline, WINDOWS.at(-1));
+export const closed = drive => Boolean(drive.closed) || !isFuture(drive.deadline, WINDOWS.at(-1));
 export const needs = drive => Math.max(0, drive.targetUnits - drive.pledgedUnits);
 export const hubOptions = [{ value: '', label: 'All collection hubs' },
   ...HUBS.map(hub => ({ value: hub.id, label: hub.name }))];

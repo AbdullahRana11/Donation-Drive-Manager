@@ -8,6 +8,7 @@ import { CoordinatorPage } from './pages/CoordinatorPage.jsx';
 import { DrivesPage } from './pages/DrivesPage.jsx';
 import { HubsPage } from './pages/HubsPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
+import { PickupsPage } from './pages/PickupsPage.jsx';
 import { PledgesPage } from './pages/PledgesPage.jsx';
 import './styles.css';
 
@@ -51,6 +52,7 @@ function App() {
       <Route path="/drives" element={<DrivesPage />} />
       <Route path="/hubs" element={<HubsPage />} />
       <Route path="/pledges" element={<RequireAuth><PledgesPage /></RequireAuth>} />
+      <Route path="/pickups" element={<RequireAuth><PickupsPage /></RequireAuth>} />
       <Route path="/coordinator" element={<RequireAuth role="coordinator"><CoordinatorPage /></RequireAuth>} />
       <Route path="*" element={<Navigate to="/drives" replace />} />
     </Route>
