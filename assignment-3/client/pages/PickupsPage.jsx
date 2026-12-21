@@ -53,7 +53,7 @@ export function PickupsPage() {
   return <section className="interior" aria-labelledby="pickups-title">
     <div className="section-title">
       <div>
-        <p className="eyebrow">{isCoordinator ? 'Volunteer dispatch' : 'Bulk pickups (50 kg+)'}</p>
+        <p className="eyebrow">{isCoordinator ? 'Volunteer dispatch' : `Bulk pickups (${PICKUP_MIN_KG} kg+)`}</p>
         <h1 id="pickups-title">Pickup requests</h1>
       </div>
       <Link className="button secondary" to="/pledges">My pledges</Link>
@@ -102,7 +102,7 @@ export function PickupsPage() {
           <h3>No pickup requests found</h3>
           <p>{isCoordinator
             ? 'No bulk pickup requests match the current filter.'
-            : 'Reserved pledges weighing 50 kg or more can request a pickup from My pledges.'}</p>
+            : `Reserved pledges weighing ${PICKUP_MIN_KG} kg or more can request a pickup from My pledges.`}</p>
           <Link to="/pledges" className="button primary">Go to My pledges</Link>
         </div>
       }</State>;

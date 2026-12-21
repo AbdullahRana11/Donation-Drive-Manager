@@ -16,7 +16,6 @@ export function PledgesPage() {
   const drivesResource = useResource('/drives', revision);
   const records = useResource('/pledges', revision);
   const pickupsResource = useResource('/pickups', revision);
-  const pickupByPledge = new Map((pickupsResource.data?.pickups || []).map(item => [item.pledgeId, item]));
 
   const close = () => { if (!busy) { setOverlay(null); setPickupError(''); } };
 
@@ -63,31 +62,34 @@ export function PledgesPage() {
     <State resource={drivesResource}>{({ drives }) => {
       const byId = new Map(drives.map(drive => [drive.id, drive]));
       return <State resource={records}>{({ pledges }) =>
-        pledges.length ? <div className="record-list">{pledges.map(pledge => {
-          const drive = byId.get(pledge.driveId);
-          if (!drive) return null;
-          const weightKg = pledgeWeightKg(pledge.quantity, drive.unitWeightKg);
-          const pickup = pickupByPledge.get(pledge.id);
-          const pickupLocked = Boolean(pickup && pickup.status !== 'requested');
-          return <article className="record" key={pledge.id}>
-            <div><span className="reference">{pledge.id}</span><h2>{drive.title}</h2>
-              <p>{pledge.quantity} {drive.unitName} ({number(weightKg)} kg) · {pledge.date} · {pledge.slot} PKT</p>
-              <p className="muted">{HUB_BY_ID[pledge.hub].name}</p></div>
-            <div className="record-actions"><span className={'pill ' + pledge.status}>{pledge.status}</span>
-              <button className="button secondary" onClick={() => setOverlay({ mode: 'receipt', drive, pledge })}>View receipt</button>
-              {pickup && <Link className="button secondary" to="/pickups">Pickup: {pickup.status}</Link>}
-              {pledge.status === 'reserved' && <>
-                {!pickup && weightKg >= PICKUP_MIN_KG && (
-                  <button className="button primary" onClick={() => { setPickupError(''); setOverlay({ mode: 'pickup', drive, pledge, weightKg }); }}>
-                    Request pickup
-                  </button>
-                )}
-                {!closed(drive) && !pickupLocked && <button className="button secondary" onClick={() => setOverlay({ mode: 'pledge', drive, pledge })}>Edit</button>}
-                {!pickupLocked && <button className="button danger" onClick={() => setOverlay({ mode: 'revoke', drive, pledge })}>Revoke</button>}
-              </>}
-            </div>
-          </article>;
-        })}</div> : <div className="empty"><h3>No pledges yet</h3><p>Choose a drive and reserve a collection window to get started.</p><Link to="/drives" className="button primary">Find a drive</Link></div>
+        <State resource={pickupsResource}>{({ pickups }) => {
+          const pickupByPledge = new Map(pickups.map(item => [item.pledgeId, item]));
+          return pledges.length ? <div className="record-list">{pledges.map(pledge => {
+            const drive = byId.get(pledge.driveId);
+            if (!drive) return null;
+            const weightKg = pledgeWeightKg(pledge.quantity, drive.unitWeightKg);
+            const pickup = pickupByPledge.get(pledge.id);
+            const pickupLocked = Boolean(pickup && pickup.status !== 'requested');
+            return <article className="record" key={pledge.id}>
+              <div><span className="reference">{pledge.id}</span><h2>{drive.title}</h2>
+                <p>{pledge.quantity} {drive.unitName} ({number(weightKg)} kg) · {pledge.date} · {pledge.slot} PKT</p>
+                <p className="muted">{HUB_BY_ID[pledge.hub].name}</p></div>
+              <div className="record-actions"><span className={'pill ' + pledge.status}>{pledge.status}</span>
+                <button className="button secondary" onClick={() => setOverlay({ mode: 'receipt', drive, pledge })}>View receipt</button>
+                {pickup && <Link className="button secondary" to="/pickups">Pickup: {pickup.status}</Link>}
+                {pledge.status === 'reserved' && <>
+                  {!pickup && weightKg >= PICKUP_MIN_KG && (
+                    <button className="button primary" onClick={() => { setPickupError(''); setOverlay({ mode: 'pickup', drive, pledge, weightKg }); }}>
+                      Request pickup
+                    </button>
+                  )}
+                  {!closed(drive) && !pickupLocked && <button className="button secondary" onClick={() => setOverlay({ mode: 'pledge', drive, pledge })}>Edit</button>}
+                  {!pickupLocked && <button className="button danger" onClick={() => setOverlay({ mode: 'revoke', drive, pledge })}>Revoke</button>}
+                </>}
+              </div>
+            </article>;
+          })}</div> : <div className="empty"><h3>No pledges yet</h3><p>Choose a drive and reserve a collection window to get started.</p><Link to="/drives" className="button primary">Find a drive</Link></div>;
+        }}</State>
       }</State>;
     }}</State>
     {overlay?.mode === 'pledge' && <Modal title="Edit pledge" onClose={close}>

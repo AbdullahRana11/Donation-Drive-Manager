@@ -12,8 +12,7 @@ export function Header() {
   async function handleSignOut() {
     setPending(true);
     try {
-      await signOut();
-      navigate('/drives');
+      if (await signOut()) navigate('/drives');
     } finally {
       setPending(false);
     }

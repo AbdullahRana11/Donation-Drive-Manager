@@ -50,8 +50,10 @@ export function SessionProvider({ children }) {
       clearSession();
       setNotice('');
       setPageError('');
+      return true;
     } catch (cause) {
       setPageError(cause.message);
+      return false;
     }
   }, [csrf, clearSession]);
 
