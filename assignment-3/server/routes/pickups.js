@@ -1,10 +1,9 @@
 import express from 'express';
-import { HUB_BY_ID } from '../../shared/constants.js';
+import { HUB_BY_ID, PICKUP_MIN_KG, PICKUP_STATUSES, pledgeWeightKg } from '../../shared/constants.js';
 import { requireCoordinator, requireCsrf, requireUser } from '../auth.js';
 import { record, reference } from '../registry.js';
 import { HttpError, pickupDispatchInput, pickupInput } from '../rules.js';
 
-const PICKUP_STATUSES = ['requested', 'scheduled', 'collected'];
 const NEXT_STATUS = {
   requested: 'scheduled',
   scheduled: 'collected',
@@ -45,9 +44,9 @@ export function pickupsRouter({ db }) {
     const drive = await db.collection('drives').findOne({ _id: pledge.driveId });
     if (!drive) throw new HttpError(404, 'Drive not found.');
 
-    const weightKg = Number((pledge.quantity * drive.unitWeightKg).toFixed(2));
-    if (weightKg < 50) {
-      throw new HttpError(422, 'Pickup requests require at least 50 kg total pledge weight.');
+    const weightKg = pledgeWeightKg(pledge.quantity, drive.unitWeightKg);
+    if (weightKg < PICKUP_MIN_KG) {
+      throw new HttpError(422, `Pickup requests require at least ${PICKUP_MIN_KG} kg total pledge weight.`);
     }
 
     const now = new Date();

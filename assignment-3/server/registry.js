@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { isFuture, WINDOWS } from '../shared/constants.js';
+import { isFuture, PICKUP_MIN_KG, pledgeWeightKg, WINDOWS } from '../shared/constants.js';
 import { bookingInput, donorInput, HttpError } from './rules.js';
 
 export const reference = prefix => prefix + '-' + randomUUID().slice(0, 13).replace('-', '').toUpperCase();
@@ -88,9 +88,9 @@ export async function changePledge(client, db, user, action, input, id) {
     await checkBooking(db, drive, booking, previous?._id, session);
     if (previous) {
       if (pickup) {
-        const nextWeightKg = Number((booking.quantity * drive.unitWeightKg).toFixed(2));
-        if (nextWeightKg < 50) {
-          throw new HttpError(409, 'Cannot reduce pledge weight below 50 kg while a pickup is requested.');
+        const nextWeightKg = pledgeWeightKg(booking.quantity, drive.unitWeightKg);
+        if (nextWeightKg < PICKUP_MIN_KG) {
+          throw new HttpError(409, `Cannot reduce pledge weight below ${PICKUP_MIN_KG} kg while a pickup is requested.`);
         }
         await db.collection('pickups').updateOne(
           { _id: pickup._id },

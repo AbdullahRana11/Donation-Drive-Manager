@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { HUB_BY_ID } from '../../shared/constants.js';
+import { HUB_BY_ID, PICKUP_MIN_KG, pledgeWeightKg } from '../../shared/constants.js';
 import { useResource } from '../api.js';
 import { closed, Message, Modal, number, State } from '../components/Feedback.jsx';
 import { PledgeForm } from '../components/PledgeForm.jsx';
@@ -15,6 +15,8 @@ export function PledgesPage() {
   const [pickupError, setPickupError] = useState('');
   const drivesResource = useResource('/drives', revision);
   const records = useResource('/pledges', revision);
+  const pickupsResource = useResource('/pickups', revision);
+  const pickupByPledge = new Map((pickupsResource.data?.pickups || []).map(item => [item.pledgeId, item]));
 
   const close = () => { if (!busy) { setOverlay(null); setPickupError(''); } };
 
@@ -64,21 +66,24 @@ export function PledgesPage() {
         pledges.length ? <div className="record-list">{pledges.map(pledge => {
           const drive = byId.get(pledge.driveId);
           if (!drive) return null;
-          const weightKg = Number((pledge.quantity * drive.unitWeightKg).toFixed(2));
+          const weightKg = pledgeWeightKg(pledge.quantity, drive.unitWeightKg);
+          const pickup = pickupByPledge.get(pledge.id);
+          const pickupLocked = Boolean(pickup && pickup.status !== 'requested');
           return <article className="record" key={pledge.id}>
             <div><span className="reference">{pledge.id}</span><h2>{drive.title}</h2>
               <p>{pledge.quantity} {drive.unitName} ({number(weightKg)} kg) · {pledge.date} · {pledge.slot} PKT</p>
               <p className="muted">{HUB_BY_ID[pledge.hub].name}</p></div>
             <div className="record-actions"><span className={'pill ' + pledge.status}>{pledge.status}</span>
               <button className="button secondary" onClick={() => setOverlay({ mode: 'receipt', drive, pledge })}>View receipt</button>
+              {pickup && <Link className="button secondary" to="/pickups">Pickup: {pickup.status}</Link>}
               {pledge.status === 'reserved' && <>
-                {weightKg >= 50 && (
+                {!pickup && weightKg >= PICKUP_MIN_KG && (
                   <button className="button primary" onClick={() => { setPickupError(''); setOverlay({ mode: 'pickup', drive, pledge, weightKg }); }}>
                     Request pickup
                   </button>
                 )}
-                {!closed(drive) && <button className="button secondary" onClick={() => setOverlay({ mode: 'pledge', drive, pledge })}>Edit</button>}
-                <button className="button danger" onClick={() => setOverlay({ mode: 'revoke', drive, pledge })}>Revoke</button>
+                {!closed(drive) && !pickupLocked && <button className="button secondary" onClick={() => setOverlay({ mode: 'pledge', drive, pledge })}>Edit</button>}
+                {!pickupLocked && <button className="button danger" onClick={() => setOverlay({ mode: 'revoke', drive, pledge })}>Revoke</button>}
               </>}
             </div>
           </article>;

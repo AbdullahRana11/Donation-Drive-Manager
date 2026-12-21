@@ -22,6 +22,12 @@ export function SessionProvider({ children }) {
     return () => window.removeEventListener('amanat-expired', clearSession);
   }, [clearSession]);
 
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(''), 6000);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
   const mutate = useCallback((path, method, data) => {
     return request(path, { method, data, csrf });
   }, [csrf]);

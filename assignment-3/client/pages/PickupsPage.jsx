@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { HUB_BY_ID } from '../../shared/constants.js';
+import { HUB_BY_ID, PICKUP_MIN_KG } from '../../shared/constants.js';
 import { useResource } from '../api.js';
 import { hubOptions, Message, Modal, number, Select, State } from '../components/Feedback.jsx';
 import { useSession } from '../context/SessionContext.jsx';
@@ -60,7 +60,7 @@ export function PickupsPage() {
     </div>
     <p>{isCoordinator
       ? 'Review bulk pickup requests and transition them from requested to scheduled to collected.'
-      : 'Track simulated pickup requests for your reserved pledges weighing 50 kg or more.'}</p>
+      : `Track bulk pickup requests for your reserved pledges weighing ${PICKUP_MIN_KG} kg or more.`}</p>
 
     <div className="filters compact">
       <label>Status<Select value={statusFilter} onChange={event => setStatusFilter(event.target.value)} options={STATUS_OPTIONS} /></label>

@@ -2,6 +2,9 @@ export const WINDOWS = ['09:00-11:00', '11:00-13:00', '14:00-16:00', '16:00-18:0
 export const CATEGORIES = ['Apparel & Bedding', 'Non-Perishable Food', 'Medical & Hygiene', 'Education & Books', 'Shelter & Utilities'];
 export const PRIORITIES = ['STANDARD', 'HIGH', 'CRITICAL'];
 export const DONOR_TYPES = ['Individual', 'University / Student group', 'Organization'];
+export const PICKUP_STATUSES = ['requested', 'scheduled', 'collected'];
+export const PAGE_SIZE = 6;
+export const PICKUP_MIN_KG = 50;
 export const HUBS = [
   { id: 'h12', name: 'H-12 NUST Gate 2 Logistics Desk', area: 'Islamabad', coordinator: 'Ayesha Rahman' },
   { id: 'f8', name: 'F-8 Markaz Civic Relief Center', area: 'Islamabad', coordinator: 'Hassan Qureshi' },
@@ -17,4 +20,12 @@ export function pktDate(days = 0) {
 export function isFuture(date, slot) {
   const now = new Date(Date.now() + 5 * 3600000).toISOString();
   return date + 'T' + slot.slice(0, 5) > now.slice(0, 16);
+}
+
+export function isDriveClosed(drive) {
+  return Boolean(drive.closed) || !isFuture(drive.deadline, WINDOWS.at(-1));
+}
+
+export function pledgeWeightKg(quantity, unitWeightKg) {
+  return Number((Number(quantity) * unitWeightKg).toFixed(2));
 }
