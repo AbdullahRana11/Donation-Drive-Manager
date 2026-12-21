@@ -1,17 +1,11 @@
 import express from 'express';
-import { CATEGORIES, HUB_BY_ID, HUBS, isFuture, WINDOWS } from '../../shared/constants.js';
+import { CATEGORIES, HUB_BY_ID, HUBS, isDriveClosed, PAGE_SIZE } from '../../shared/constants.js';
 import { requireCoordinator, requireCsrf, requireUser } from '../auth.js';
 import { listDrives, record, reference } from '../registry.js';
 import { driveInput, driveUpdateInput, HttpError } from '../rules.js';
 
-const PAGE_SIZE = 6;
-
 function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function isDriveClosed(drive) {
-  return drive.closed === true || !isFuture(drive.deadline, WINDOWS.at(-1));
 }
 
 export function drivesRouter({ db }) {

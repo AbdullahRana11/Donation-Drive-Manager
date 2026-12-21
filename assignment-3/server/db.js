@@ -1,5 +1,5 @@
 import { MongoClient } from 'mongodb';
-import { CATEGORIES, DONOR_TYPES, HUBS, PRIORITIES, WINDOWS } from '../shared/constants.js';
+import { CATEGORIES, DONOR_TYPES, HUBS, PICKUP_MIN_KG, PICKUP_STATUSES, PRIORITIES, WINDOWS } from '../shared/constants.js';
 
 const string = { bsonType: 'string' };
 const date = { bsonType: 'string', pattern: '^\\d{4}-\\d{2}-\\d{2}$' };
@@ -26,9 +26,9 @@ const schema = {
   pickups: {
     _id: string, pledgeId: string, owner: string, driveId: string,
     hub: { enum: HUBS.map(hub => hub.id) },
-    weightKg: { bsonType: ['double', 'int'], minimum: 50 },
+    weightKg: { bsonType: ['double', 'int'], minimum: PICKUP_MIN_KG },
     address: string, area: string, contactPhone: string, notes: string,
-    status: { enum: ['requested', 'scheduled', 'collected'] },
+    status: { enum: PICKUP_STATUSES },
     volunteerName: string, dispatchNote: string,
     createdAt: { bsonType: 'date' }, updatedAt: { bsonType: 'date' },
   },

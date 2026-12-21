@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { DONOR_TYPES, HUB_BY_ID, pktDate } from '../../shared/constants.js';
+import { DONOR_TYPES, HUB_BY_ID, PICKUP_MIN_KG, pktDate, pledgeWeightKg } from '../../shared/constants.js';
 import { useResource } from '../api.js';
 import { useSession } from '../context/SessionContext.jsx';
 import { Message, number, Select } from './Feedback.jsx';
@@ -30,7 +30,7 @@ export function PledgeForm({ drive, pledge, onCancel, onSave }) {
   const [donorType, setDonorType] = useState('Individual');
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(null);
-  const kg = Number(quantity) * drive.unitWeightKg;
+  const kg = pledgeWeightKg(quantity, drive.unitWeightKg);
 
   async function submit(event) {
     event.preventDefault();
@@ -56,7 +56,7 @@ export function PledgeForm({ drive, pledge, onCancel, onSave }) {
       <label>Drop-off date<input type="date" name="date" min={pktDate()} max={drive.deadline} required value={date} onChange={event => { setDate(event.target.value); setSlot(''); }} /></label>
     </div>
     <SlotPicker hub={drive.hub} date={date} pledge={pledge?.id} slot={slot} onChange={setSlot} revision={revision} />
-    {kg > 0 && <p className="weight-preview"><strong>{number(kg)} kg</strong>{kg >= 50 && ' · Eligible for simulated pickup'}</p>}
+    {kg > 0 && <p className="weight-preview"><strong>{number(kg)} kg</strong>{kg >= PICKUP_MIN_KG && ' · Eligible for bulk pickup'}</p>}
     <label className="check"><input type="checkbox" name="surplus" defaultChecked={pledge?.surplus} /> Allow items beyond the remaining target</label>
     {!pledge && <>
       <div className="form-grid">

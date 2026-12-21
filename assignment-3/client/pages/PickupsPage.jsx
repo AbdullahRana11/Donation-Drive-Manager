@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { HUB_BY_ID } from '../../shared/constants.js';
+import { HUB_BY_ID, PICKUP_MIN_KG } from '../../shared/constants.js';
 import { useResource } from '../api.js';
 import { hubOptions, Message, Modal, number, Select, State } from '../components/Feedback.jsx';
 import { useSession } from '../context/SessionContext.jsx';
@@ -53,14 +53,14 @@ export function PickupsPage() {
   return <section className="interior" aria-labelledby="pickups-title">
     <div className="section-title">
       <div>
-        <p className="eyebrow">{isCoordinator ? 'Volunteer dispatch' : 'Bulk pickups (50 kg+)'}</p>
+        <p className="eyebrow">{isCoordinator ? 'Volunteer dispatch' : `Bulk pickups (${PICKUP_MIN_KG} kg+)`}</p>
         <h1 id="pickups-title">Pickup requests</h1>
       </div>
       <Link className="button secondary" to="/pledges">My pledges</Link>
     </div>
     <p>{isCoordinator
       ? 'Review bulk pickup requests and transition them from requested to scheduled to collected.'
-      : 'Track simulated pickup requests for your reserved pledges weighing 50 kg or more.'}</p>
+      : `Track bulk pickup requests for your reserved pledges weighing ${PICKUP_MIN_KG} kg or more.`}</p>
 
     <div className="filters compact">
       <label>Status<Select value={statusFilter} onChange={event => setStatusFilter(event.target.value)} options={STATUS_OPTIONS} /></label>
@@ -102,7 +102,7 @@ export function PickupsPage() {
           <h3>No pickup requests found</h3>
           <p>{isCoordinator
             ? 'No bulk pickup requests match the current filter.'
-            : 'Reserved pledges weighing 50 kg or more can request a pickup from My pledges.'}</p>
+            : `Reserved pledges weighing ${PICKUP_MIN_KG} kg or more can request a pickup from My pledges.`}</p>
           <Link to="/pledges" className="button primary">Go to My pledges</Link>
         </div>
       }</State>;

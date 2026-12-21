@@ -21,12 +21,13 @@ function RequireAuth({ role, children }) {
 }
 
 function Layout() {
-  const { notice, pageError } = useSession();
+  const { notice, pageError, setPageError } = useSession();
   const { pathname } = useLocation();
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [pathname]);
+    setPageError('');
+  }, [pathname, setPageError]);
 
   return <>
     <a href="#main" className="skip-link">Skip to main content</a>
