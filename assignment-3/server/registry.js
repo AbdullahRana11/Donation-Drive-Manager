@@ -33,6 +33,9 @@ export async function windowCounts(db, hub, date, exclude, session) {
 }
 
 async function checkBooking(db, drive, input, exclude, session) {
+  if (drive.closed === true) {
+    throw new HttpError(409, 'This drive is closed to new pledges.');
+  }
   if (input.date > drive.deadline || !isFuture(input.date, input.slot)) {
     throw new HttpError(422, 'Choose a future window on or before the drive deadline.');
   }
@@ -71,12 +74,30 @@ export async function changePledge(client, db, user, action, input, id) {
 
     // A shared write for each hub serializes capacity and quantity checks.
     await db.collection('hubs').updateOne({ _id: drive.hub }, { $inc: { revision: 1 } }, { session });
+    const pickup = previous
+      ? await db.collection('pickups').findOne({ pledgeId: previous._id }, { session })
+      : null;
+    if (pickup && pickup.status !== 'requested') {
+      throw new HttpError(409, 'This pledge cannot be changed after its pickup has been scheduled or collected.');
+    }
     if (action === 'delete') {
       await pledges.deleteOne(owned, { session });
+      if (pickup) await db.collection('pickups').deleteOne({ _id: pickup._id }, { session });
       return;
     }
     await checkBooking(db, drive, booking, previous?._id, session);
     if (previous) {
+      if (pickup) {
+        const nextWeightKg = Number((booking.quantity * drive.unitWeightKg).toFixed(2));
+        if (nextWeightKg < 50) {
+          throw new HttpError(409, 'Cannot reduce pledge weight below 50 kg while a pickup is requested.');
+        }
+        await db.collection('pickups').updateOne(
+          { _id: pickup._id },
+          { $set: { weightKg: nextWeightKg, updatedAt: new Date() } },
+          { session },
+        );
+      }
       await pledges.updateOne(owned, { $set: booking }, { session });
       return record({ ...previous, ...booking });
     }

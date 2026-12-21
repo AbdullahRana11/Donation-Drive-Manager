@@ -34,8 +34,8 @@ export function DrivesPage() {
     if (!user || !location.state?.pledgeDriveId || !data.data?.drives) return;
     const match = data.data.drives.find(drive => drive.id === location.state.pledgeDriveId);
     if (match && !closed(match)) setOverlay({ mode: 'pledge', drive: match });
-    navigate('/drives', { replace: true, state: null });
-  }, [user, location.state, data.data, navigate]);
+    navigate('/drives' + location.search, { replace: true, state: null });
+  }, [user, location.state, location.search, data.data, navigate]);
 
   function updateParams(changes) {
     const next = new URLSearchParams(searchParams);
@@ -47,7 +47,7 @@ export function DrivesPage() {
   }
 
   function startPledge(drive) {
-    if (!user) return navigate('/login', { state: { from: '/drives', pledgeDriveId: drive.id } });
+    if (!user) return navigate('/login', { state: { from: '/drives' + location.search, pledgeDriveId: drive.id } });
     setOverlay({ mode: 'pledge', drive });
   }
 

@@ -20,12 +20,12 @@ function DriveEditPanel({ drives, onSave }) {
     const data = {
       title: fields.title,
       priority: fields.priority,
-      deadline: fields.deadline,
       targetUnits: Number(fields.targetUnits),
       qualityRule: fields.qualityRule,
       closed: fields.closed === 'on',
       distributionNote: fields.distributionNote || '',
     };
+    if (fields.deadline !== drive.deadline) data.deadline = fields.deadline;
     setBusy(true);
     setError('');
     try {
@@ -38,7 +38,12 @@ function DriveEditPanel({ drives, onSave }) {
     }
   }
 
-  return <form key={drive.id} className="stack form-card" onSubmit={submit}>
+  const formKey = [
+    drive.id, drive.title, drive.priority, drive.targetUnits, drive.deadline,
+    drive.qualityRule, drive.closed ? '1' : '0', drive.distributionNote || '',
+  ].join('|');
+
+  return <form key={formKey} className="stack form-card" onSubmit={submit}>
     <label>Select drive
       <Select value={drive.id} onChange={event => { setSelectedId(event.target.value); setError(''); }}
         options={drives.map(item => ({ value: item.id, label: `${item.id} — ${item.title}` }))} />
@@ -49,7 +54,7 @@ function DriveEditPanel({ drives, onSave }) {
       <label>Target units (min received: {drive.receivedUnits})
         <input name="targetUnits" type="number" min={Math.max(1, drive.receivedUnits)} max="1000000" required defaultValue={drive.targetUnits} />
       </label>
-      <label>Deadline<input name="deadline" type="date" min={pktDate()} max={pktDate(365)} required defaultValue={drive.deadline} /></label>
+      <label>Deadline<input name="deadline" type="date" min={drive.deadline < pktDate() ? drive.deadline : pktDate()} max={pktDate(365)} required defaultValue={drive.deadline} /></label>
     </div>
     <label>Quality rule<textarea name="qualityRule" rows="2" minLength="10" maxLength="350" required defaultValue={drive.qualityRule} /></label>
     <label>Distribution impact note (optional)

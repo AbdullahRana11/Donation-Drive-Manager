@@ -125,6 +125,20 @@ test('50 kg+ pickup dispatch and coordinator drive edit workflows', { timeout: 2
       method: 'PATCH', body: { status: 'scheduled' }, status: 403,
     });
 
+    // While pickup is requested: reject dropping pledge below 50 kg, sync weightKg when still >= 50 kg
+    await donor.call('/pledges/' + heavyPledge.id, {
+      method: 'PATCH',
+      body: { ...basePledge, quantity: smallQty, slot: '16:00-18:00' },
+      status: 409,
+    });
+    const bumpedQty = heavyQty + 2;
+    await donor.call('/pledges/' + heavyPledge.id, {
+      method: 'PATCH',
+      body: { ...basePledge, quantity: bumpedQty, slot: '16:00-18:00' },
+    });
+    const synced = (await donor.call('/pickups')).pickups.find(item => item.id === pickup.id);
+    assert.equal(synced.weightKg, Number((bumpedQty * heavyDrive.unitWeightKg).toFixed(2)));
+
     // Invalid transition requested -> collected rejected
     await coordinator.call('/pickups/' + pickup.id, {
       method: 'PATCH', body: { status: 'collected' }, status: 409,
@@ -137,6 +151,14 @@ test('50 kg+ pickup dispatch and coordinator drive edit workflows', { timeout: 2
     assert.equal(scheduled.pickup.status, 'scheduled');
     assert.equal(scheduled.pickup.volunteerName, 'Usman Tariq');
 
+    // Once pickup is scheduled, donor cannot edit or revoke the pledge
+    await donor.call('/pledges/' + heavyPledge.id, {
+      method: 'PATCH',
+      body: { ...basePledge, quantity: bumpedQty + 1, slot: '16:00-18:00' },
+      status: 409,
+    });
+    await donor.call('/pledges/' + heavyPledge.id, { method: 'DELETE', status: 409 });
+
     const collected = await coordinator.call('/pickups/' + pickup.id, {
       method: 'PATCH', body: { status: 'collected', dispatchNote: 'Loaded and signed off' },
     });
@@ -147,6 +169,18 @@ test('50 kg+ pickup dispatch and coordinator drive edit workflows', { timeout: 2
     await coordinator.call('/pickups/' + pickup.id, {
       method: 'PATCH', body: { status: 'scheduled' }, status: 409,
     });
+
+    // Revoking a pledge with a requested pickup removes the orphan pickup
+    const { pledge: tempPledge } = await donor.call('/pledges', {
+      method: 'POST',
+      body: { ...basePledge, date: pktDate(5), slot: '11:00-13:00', quantity: heavyQty },
+      status: 201,
+    });
+    const { pickup: tempPickup } = await donor.call('/pickups', {
+      method: 'POST', body: { ...pickupBody, pledgeId: tempPledge.id }, status: 201,
+    });
+    await donor.call('/pledges/' + tempPledge.id, { method: 'DELETE', status: 204 });
+    assert.ok(!(await coordinator.call('/pickups')).pickups.some(item => item.id === tempPickup.id));
   });
 
   await t.test('coordinator drive edit, target floor validation, close flag and impact note', async () => {
@@ -176,6 +210,13 @@ test('50 kg+ pickup dispatch and coordinator drive edit workflows', { timeout: 2
     assert.equal(drive.priority, 'CRITICAL');
     assert.equal(drive.closed, true);
     assert.equal(drive.distributionNote, note);
+
+    // Manually closed drive blocks new pledges with 409 on the server
+    await donor.call('/pledges', {
+      method: 'POST',
+      body: { ...basePledge, date: pktDate(6), slot: '09:00-11:00', quantity: 1 },
+      status: 409,
+    });
 
     // Closed drive is hidden when onlyOpen=true
     const openList = await donor.call('/drives?onlyOpen=true');
