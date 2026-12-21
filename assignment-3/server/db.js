@@ -23,6 +23,15 @@ const schema = {
     status: { enum: ['reserved', 'received'] }, createdAt: { bsonType: 'date' },
   },
   hubs: { _id: string, revision: count },
+  pickups: {
+    _id: string, pledgeId: string, owner: string, driveId: string,
+    hub: { enum: HUBS.map(hub => hub.id) },
+    weightKg: { bsonType: ['double', 'int'], minimum: 50 },
+    address: string, area: string, contactPhone: string, notes: string,
+    status: { enum: ['requested', 'scheduled', 'collected'] },
+    volunteerName: string, dispatchNote: string,
+    createdAt: { bsonType: 'date' }, updatedAt: { bsonType: 'date' },
+  },
 };
 
 export async function initialize(db) {
@@ -38,6 +47,11 @@ export async function initialize(db) {
     { key: { owner: 1, createdAt: -1 } },
     { key: { driveId: 1 } },
     { key: { hub: 1, date: 1, slot: 1 } },
+  ]);
+  await db.collection('pickups').createIndexes([
+    { key: { pledgeId: 1 }, unique: true },
+    { key: { owner: 1, createdAt: -1 } },
+    { key: { hub: 1, status: 1 } },
   ]);
   for (const { id } of HUBS) {
     await db.collection('hubs').updateOne({ _id: id }, { $setOnInsert: { revision: 0 } }, { upsert: true });

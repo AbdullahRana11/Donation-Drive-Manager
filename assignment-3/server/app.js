@@ -12,6 +12,7 @@ import { authRouter } from './routes/auth.js';
 import { checkinsRouter } from './routes/checkins.js';
 import { drivesRouter } from './routes/drives.js';
 import { hubsRouter } from './routes/hubs.js';
+import { pickupsRouter } from './routes/pickups.js';
 import { pledgesRouter } from './routes/pledges.js';
 
 export async function createApp({ client, db, secret, secureCookies = false, trustProxy = false }) {
@@ -42,6 +43,7 @@ export async function createApp({ client, db, secret, secureCookies = false, tru
   app.use('/api/drives', drivesRouter({ db }));
   app.use('/api/hubs', hubsRouter({ db }));
   app.use('/api/pledges', pledgesRouter({ client, db }));
+  app.use('/api/pickups', pickupsRouter({ db }));
   app.use('/api/check-ins', checkinsRouter({ db }));
   app.use('/api', (req, res) => res.status(404).json({ error: 'API route not found.' }));
 

@@ -32,6 +32,7 @@ export function Header() {
     <nav className="main-nav shell" aria-label="Main navigation">
       <NavLink to="/drives">Donation drives</NavLink>
       {user && <NavLink to="/pledges">My pledges</NavLink>}
+      {user && <NavLink to="/pickups">Pickups</NavLink>}
       <NavLink to="/hubs">Collection hubs</NavLink>
       {user?.role === 'coordinator' && <NavLink to="/coordinator">Coordinator desk</NavLink>}
     </nav>

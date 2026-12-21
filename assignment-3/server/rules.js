@@ -76,3 +76,48 @@ export function donorInput(input) {
   if (input.attested !== true) invalid('Confirm that the items meet the drive quality rule.');
   return { name, email, phone, donorType, organization, attested: true };
 }
+
+export function registerInput(input) {
+  const name = text(input.name, 'Name', 2, 80);
+  const email = text(input.email, 'Email', 3, 160).toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) invalid('Enter a valid email address.');
+  if (typeof input.password !== 'string' || input.password.length < 10 || input.password.length > 128) {
+    invalid('Password must be 10–128 characters.');
+  }
+  return { name, email, password: input.password };
+}
+
+export function pickupInput(input) {
+  const pledgeId = text(input.pledgeId, 'Pledge reference', 4, 40);
+  const address = text(input.address, 'Pickup address', 5, 200);
+  const area = text(input.area, 'Area', 2, 100);
+  const contactPhone = text(input.contactPhone, 'Contact phone', 12, 12);
+  if (!/^03\d{2}-\d{7}$/.test(contactPhone)) invalid('Use the phone format 0300-0000000.');
+  const notes = text(input.notes ?? '', 'Notes', 0, 300);
+  return { pledgeId, address, area, contactPhone, notes };
+}
+
+export function pickupDispatchInput(input) {
+  const status = choice(input.status, ['scheduled', 'collected'], 'pickup status');
+  const volunteerName = text(input.volunteerName ?? '', 'Volunteer name', 0, 80);
+  const dispatchNote = text(input.dispatchNote ?? '', 'Dispatch note', 0, 300);
+  return { status, volunteerName, dispatchNote };
+}
+
+export function driveUpdateInput(input) {
+  const updates = {};
+  if (input.title !== undefined) updates.title = text(input.title, 'Title', 5, 140);
+  if (input.priority !== undefined) updates.priority = choice(input.priority, PRIORITIES, 'priority');
+  if (input.deadline !== undefined) updates.deadline = dateField(input.deadline);
+  if (input.targetUnits !== undefined) updates.targetUnits = integer(input.targetUnits, 'Target units');
+  if (input.qualityRule !== undefined) updates.qualityRule = text(input.qualityRule, 'Quality rule', 10, 350);
+  if (input.closed !== undefined) {
+    if (typeof input.closed !== 'boolean') invalid('Closed flag must be true or false.');
+    updates.closed = input.closed;
+  }
+  if (input.distributionNote !== undefined) {
+    updates.distributionNote = text(input.distributionNote, 'Distribution note', 0, 300);
+  }
+  if (!Object.keys(updates).length) invalid('Provide at least one drive field to update.');
+  return updates;
+}

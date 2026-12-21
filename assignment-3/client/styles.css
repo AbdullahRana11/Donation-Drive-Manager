@@ -103,7 +103,14 @@ h3 { font-size: 1.24rem; }
 .pill { display: inline-flex; align-items: center; background: #eef0e9; color: #364237; border-radius: 30px; padding: 3px 9px; font-size: .77rem; font-weight: 700; text-transform: capitalize; white-space: nowrap; }
 .pill.critical { background: #f7e7e2; color: #842a20; }
 .pill.high, .pill.reserved { background: #f7ecd5; color: #674512; }
-.pill.fulfilled, .pill.received { background: #dbeee3; color: #154a31; }
+.pill.fulfilled, .pill.received, .pill.collected { background: #dbeee3; color: #154a31; }
+.pill.requested { background: #f7ecd5; color: #674512; }
+.pill.scheduled { background: #e3edf5; color: #1a4768; }
+.auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 20px; padding: 4px; background: #eef0e9; border-radius: 6px; }
+.auth-tab { min-height: 38px; border: 0; border-radius: 4px; background: transparent; color: var(--muted); font-weight: 700; }
+.auth-tab.active { background: var(--white); color: var(--forest); box-shadow: 0 1px 2px #00000014; }
+.pagination { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 22px; }
+.impact-note { padding: 9px 11px; background: #e7f2ec; border-left: 3px solid var(--forest); border-radius: 4px; font-size: .85rem; color: #174530; }
 .progress-block { display: grid; gap: 5px; margin-top: auto; padding-top: 6px; font-size: .85rem; }
 progress { appearance: none; width: 100%; height: 7px; overflow: hidden; border: 0; border-radius: 5px; background: #e4e7df; color: var(--forest); }
 progress::-webkit-progress-bar { background: #e4e7df; }
