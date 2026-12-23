@@ -76,3 +76,9 @@ Runs 15 integration tests across `tests/api.test.js`, `tests/auth.test.js`, and 
 ## Hosting (MongoDB Atlas + Node web service)
 
 Set the web service root to `assignment-3`, build command `npm ci --ignore-scripts && npm run build`, start command `npm run seed && npm start`, and health check `/api/health`. Configure `MONGODB_URI` (Atlas cluster), `MONGODB_DB`, `SESSION_SECRET` (32+ chars), `HOST=0.0.0.0`, `SECURE_COOKIES=true`, `TRUST_PROXY=true`, and the three demo passwords as private environment variables.
+
+## Group baseline & collaborator workflow
+
+- **Collaborators:** Muhammad Abdullah Rana (`@AbdullahRana11`), Annan Khan (`@crankysmh47`), and Huzaifa (`@Big-DawGs2`) have collaborator access on the repository.
+- **Preserved baselines:** Assignment 1 (root HTML/CSS/JS prototype) and Assignment 2 (`assignment-2/` PHP 8.5 + SQLite app) remain untouched; all group project changes extend `assignment-3/`.
+- **Branch & PR workflow:** Work on topic branches off `main`, use `.env.example` as the environment variable template (or let `npm run demo` generate local credentials), and confirm `npm ci --ignore-scripts`, `npm run build`, and `npm test` pass cleanly in `assignment-3/` before opening a pull request targeting `main`.
