@@ -2,6 +2,24 @@
 
 AMANAT is a CS344 Web Engineering project that helps donors find community requirements, pledge items and reserve collection windows across Islamabad and Rawalpindi.
 
+## What the group project adds
+
+The group project builds on Assignment 3 in `assignment-3/`. Visitors can browse drives and check hub schedules before signing in. They can search the catalogue, filter by category or hub, share a filtered view using its URL, and create a donor account when they are ready to pledge.
+
+- **Bulk pickup coordination.** Donors with a reserved pledge weighing at least 50 kg can submit a pickup request. Coordinators can assign a volunteer, schedule the pickup, and mark it as collected.
+- **Drive management and distribution updates.** Coordinators can edit a drive's target, priority, deadline and quality rule, close the drive, and publish a note on its public card to show where supplies went. The coordinator desk also records arrivals and updates donor receipts.
+- **Shared code and automated checks.** The team split the React interface into pages and reusable components, organized the Express API by resource, and moved shared booking rules into one module. GitHub Actions builds the app and runs the MongoDB integration tests.
+
+Open the [live MERN app](https://amanat-assignment-3.onrender.com/) or follow the [setup and API guide](assignment-3/README.md).
+
+### Team contributions
+
+| Team member | Contribution | GitHub work |
+| --- | --- | --- |
+| Muhammad Abdullah Rana (`@AbdullahRana11`) | Built the Assignment 3 MERN foundation, including hub schedules, MongoDB transactions that enforce slot capacity, pledge receipts and the seeded local demo. Set up the shared project baseline and GitHub Actions workflow. | [PR #3](https://github.com/AbdullahRana11/Donation-Drive-Manager/pull/3), [PR #20](https://github.com/AbdullahRana11/Donation-Drive-Manager/pull/20), [PR #21](https://github.com/AbdullahRana11/Donation-Drive-Manager/pull/21) |
+| Annan Khan (`@crankysmh47`) | Added public browsing and React Router navigation, split the React interface and Express routes into modules, and extracted shared booking constants. Improved loading and retry feedback, search focus, and the developer guide. | [PR #17](https://github.com/AbdullahRana11/Donation-Drive-Manager/pull/17), [PR #19](https://github.com/AbdullahRana11/Donation-Drive-Manager/pull/19) |
+| Huzaifa Sohail (`@Big-DawGs2`) | Added donor registration, server side drive search and pagination, the bulk pickup request and dispatch workflow, and coordinator drive editing with public distribution notes. Added integration tests for registration, search, pickups and drive editing. | [PR #18](https://github.com/AbdullahRana11/Donation-Drive-Manager/pull/18) |
+
 **Student:** Muhammad Abdullah Rana  
 **Assigned idea:** Topic 20, Community Donation Drive Manager.  
 **Rule:** Each collection hub accepts at most two bookings per date and time window. A full window blocks another pledge and suggests a later available window when possible. Cargo of 50 kg or more is eligible for a simulated pickup request.
